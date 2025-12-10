@@ -1,0 +1,87 @@
+<div class="response-container" *ngIf="response?.data">
+  <h2 class="section-title">Step 1 – Investigation Data</h2>
+
+  <!-- root level rendering -->
+  <ng-container *ngFor="let key of objectKeys(response.data)">
+    <div class="section-block">
+      <h3 class="section-header">{{ key | titlecase }}</h3>
+      <ng-container *ngTemplateOutlet="renderValue; context: { value: response.data[key] }"></ng-container>
+    </div>
+  </ng-container>
+</div>
+
+<!-- ========== RECURSIVE TEMPLATE ========== -->
+<ng-template #renderValue let-value="value">
+
+  <!-- CASE: Primitive -->
+  <p *ngIf="isPrimitive(value)">
+    {{ value }}
+  </p>
+
+  <!-- CASE: Array -->
+  <ng-container *ngIf="isArray(value)">
+
+    <!-- ARRAY OF OBJECTS -->
+    <table *ngIf="isArrayOfObjects(value)" class="table">
+      <thead>
+        <tr>
+          <th *ngFor="let col of getObjectKeysOfArray(value)">
+            {{ col | titlecase }}
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let row of value">
+          <td *ngFor="let col of getObjectKeysOfArray(value)">
+            
+            <!-- IF VALUE IS PRIMITIVE -->
+            <span *ngIf="isPrimitive(row[col])">{{ row[col] }}</span>
+
+            <!-- IF VALUE IS OBJECT (nested) -->
+            <ng-container *ngIf="isObject(row[col])">
+              <ng-container *ngTemplateOutlet="renderValue; context: { value: row[col] }"></ng-container>
+            </ng-container>
+
+            <!-- IF VALUE IS ARRAY (nested) -->
+            <ng-container *ngIf="isArray(row[col])">
+              <ng-container *ngTemplateOutlet="renderValue; context: { value: row[col] }"></ng-container>
+            </ng-container>
+
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ARRAY OF PRIMITIVES -->
+    <ul *ngIf="!isArrayOfObjects(value)">
+      <li *ngFor="let item of value">{{ item }}</li>
+    </ul>
+  </ng-container>
+
+  <!-- CASE: Object -->
+  <ng-container *ngIf="isObject(value) && !isArray(value)">
+    <table class="kv-table">
+      <tr *ngFor="let subKey of objectKeys(value)">
+        <td class="kv-key">{{ subKey }}</td>
+        <td class="kv-value">
+
+          <!-- primitive -->
+          <span *ngIf="isPrimitive(value[subKey])">{{ value[subKey] }}</span>
+
+          <!-- nested object -->
+          <ng-container *ngIf="isObject(value[subKey])">
+            <ng-container *ngTemplateOutlet="renderValue; context: { value: value[subKey] }"></ng-container>
+          </ng-container>
+
+          <!-- nested array -->
+          <ng-container *ngIf="isArray(value[subKey])">
+            <ng-container *ngTemplateOutlet="renderValue; context: { value: value[subKey] }"></ng-container>
+          </ng-container>
+
+        </td>
+      </tr>
+    </table>
+  </ng-container>
+
+</ng-template>

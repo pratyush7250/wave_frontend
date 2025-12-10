@@ -1,0 +1,493 @@
+:host {
+    display: flex;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.app-layout {
+    height: 100vh;
+    background-color: #ffffff;
+}
+.menue-area{
+  width: 80%;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap:20px;
+}
+
+.menu-sidebar {
+  position: relative;
+  z-index: 10;
+  height: 100vh;
+  box-shadow: 2px 0 6px rgba(0, 21, 41, 0.1);
+  background-color: #fff;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.menu-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.header-trigger {
+    height: 64px;
+    padding: 20px 24px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all .3s, padding 0s;
+}
+
+.trigger:hover {
+    color: #1890ff;
+}
+
+.sidebar-logo {
+    height: 64px;
+    padding-left: 24px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.sidebar-logo img {
+    display: inline-block;
+    height: 32px;
+    width: 32px;
+    vertical-align: middle;
+}
+
+.sidebar-logo h1 {
+    display: inline-block;
+    margin: 0;
+    color: #0b5bd7;
+    font-weight: 600;
+    font-size: 18px;
+    vertical-align: middle;
+}
+
+nz-header {
+    padding: 0;
+    width: 100%;
+    z-index: 2;
+}
+
+.app-header {
+    position: relative;
+    height: 64px;
+    padding: 0;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
+}
+
+.inner-content {
+    padding: 10px;
+    background: #f5f5f5;
+    height: 97%;
+    flex-grow: 1;
+    overflow-y: auto;
+    margin:10px;
+    border-radius: 5px;
+}
+
+.active {
+    background-color: #E6F7ff;
+    color: rgb(0, 0, 0);
+}
+
+.sidebar-bottom {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  padding: 16px 12px;
+  border-top: 1px solid #f0f0f0;
+  margin-top: 400px;
+}
+
+/* Inbox */
+.inbox-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.inbox-item:hover {
+  background-color: #f5f5f5;
+}
+
+.inbox-count {
+  background: #1890ff;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin-left: auto;
+}
+
+/* User Box */
+.user-box {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.user-box:hover {
+  background: #e6f7ff;
+}
+
+.user-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-info {
+  flex-grow: 1;
+  padding-left: 10px;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #000;
+}
+
+.user-email {
+  font-size: 12px;
+  color: #666;
+}
+
+.user-box span[nz-icon] {
+  font-size: 16px;
+  margin-left: auto;
+  color: #666;
+}
+
+/* Menu Styles - Fixed borders */
+.ant-menu {
+  border: none !important;
+  background: transparent !important;
+}
+
+.ant-menu-item {
+  margin: 0 !important;
+  border: none !important;
+  height: 40px !important;
+  line-height: 40px !important;
+}
+
+.ant-menu-item::after {
+  display: none !important;
+}
+
+.ant-menu-item a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  border: none !important;
+  outline: none !important;
+}
+
+.ant-menu-item a:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.ant-menu-item:hover {
+  background-color: #f5f5f5 !important;
+}
+
+.ant-menu-item-selected {
+  background-color: #E6F7ff !important;
+  color: #000 !important;
+}
+
+.ant-menu-item-selected a {
+  color: #000 !important;
+  font-weight: 500;
+}
+
+.ant-menu-item-selected::before {
+  display: none !important;
+}
+
+/* Payment Management Styles */
+.payment-management-container {
+  height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+}
+
+.back-menu {
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 0 !important;
+}
+
+.back-menu a {
+  color: #1890ff !important;
+  font-weight: 500;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 12px 16px !important;
+}
+
+.back-menu:hover {
+  background-color: #f5f5f5 !important;
+}
+
+.search-container {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+  background: #fafafa;
+  margin: 0 !important;
+  height: auto !important;
+  line-height: normal !important;
+}
+
+.search-container::after {
+  display: none !important;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.search-box:focus-within {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.search-icon {
+  color: #bfbfbf;
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+.search-input {
+  border: none;
+  outline: none;
+  flex: 1;
+  background: transparent;
+  font-size: 14px;
+  color: #000;
+}
+
+.search-input::placeholder {
+  color: #bfbfbf;
+}
+
+.clear-icon {
+  color: #bfbfbf;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 3px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clear-icon:hover {
+  color: #8c8c8c;
+  background: #f5f5f5;
+}
+
+.issue-item {
+  padding-left: 16px !important;
+  margin: 0 !important;
+}
+
+.issue-item a {
+  padding: 12px 16px !important;
+  color: #595959 !important;
+  border: none !important;
+}
+
+.issue-item:hover {
+  background-color: #f5f5f5 !important;
+}
+
+.issue-item a::after {
+  display: none !important;
+}
+
+.no-results {
+  padding: 32px 16px !important;
+  text-align: center;
+  color: #8c8c8c;
+  height: auto !important;
+  line-height: normal !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+.no-results::after {
+  display: none !important;
+}
+
+.no-results-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.no-results-icon {
+  font-size: 24px;
+  color: #d9d9d9;
+}
+
+
+
+/* Menu group styles */
+nz-menu-group {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+nz-menu-group:last-child {
+  border-bottom: none;
+}
+
+/* Menu item styles */
+.ant-menu-item, .ant-menu-submenu-title {
+  padding-left: 24px !important;
+}
+
+.ant-menu-item .menu-item-content a,
+.ant-menu-submenu-title .menu-item-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ant-menu-submenu .ant-menu-item {
+  padding-left: 56px !important;
+}
+
+/* Collapsed sidebar styles */
+.menu-sidebar[nz-collapsed="true"] .sidebar-logo {
+  padding-left: 24px;
+  justify-content: center;
+}
+
+.menu-sidebar[nz-collapsed="true"] .sidebar-logo h1 {
+  display: none;
+}
+
+.menu-sidebar[nz-collapsed="true"] .inbox-text,
+.menu-sidebar[nz-collapsed="true"] .inbox-count,
+.menu-sidebar[nz-collapsed="true"] .user-info {
+  display: none;
+}
+
+.menu-sidebar[nz-collapsed="true"] .user-box {
+  justify-content: center;
+  padding: 8px;
+}
+
+.menu-sidebar[nz-collapsed="true"] .user-img {
+  width: 32px;
+  height: 32px;
+}
+
+.menu-sidebar[nz-collapsed="true"] .search-container {
+  padding: 8px;
+}
+
+.menu-sidebar[nz-collapsed="true"] .search-box {
+  padding: 6px 8px;
+}
+
+.menu-sidebar[nz-collapsed="true"] .search-input {
+  display: none;
+}
+
+.menu-sidebar[nz-collapsed="true"] .search-input::placeholder {
+  display: none;
+}
+
+.menu-sidebar[nz-collapsed="true"] .clear-icon {
+  display: none;
+}
+
+.menu-sidebar[nz-collapsed="true"] .back-menu span:last-child {
+  display: none;
+}
+
+.menu-sidebar[nz-collapsed="true"] .issue-item span {
+  display: none;
+}
+
+.menu-sidebar[nz-collapsed="true"] .no-results {
+  padding: 16px 8px !important;
+}
+
+.menu-sidebar[nz-collapsed="true"] .no-results-content span:last-child {
+  display: none;
+}
+
+/* Dropdown menu */
+nz-dropdown-menu ul[nz-menu] {
+  padding: 4px 0;
+  border-radius: 6px;
+  box-shadow: 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+}
+
+nz-dropdown-menu .ant-menu-item {
+  height: 36px !important;
+  line-height: 36px !important;
+  margin: 0 !important;
+}
+
+nz-dropdown-menu .ant-menu-item a {
+  padding: 0 12px !important;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .menu-sidebar {
+      position: fixed !important;
+      z-index: 1000;
+  }
+
+  .app-header {
+      padding-left: 0;
+  }
+
+  .inner-content {
+      margin: 5px;
+      padding: 8px;
+  }
+}
+.userMenu{
+  width:200px;
+  border-radius: 5px;
+}
+
+.text{
+  margin-left: 10px;
+}

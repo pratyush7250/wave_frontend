@@ -1,0 +1,211 @@
+<nz-layout class="app-layout">
+  <nz-sider class="menu-sidebar" nzCollapsible nzWidth="256px" nzBreakpoint="md" [(nzCollapsed)]="isCollapsed"
+    [nzTrigger]="null">
+
+    <div class="sidebar-logo">
+      <img src="https://ng.ant.design/assets/img/logo.svg" alt="logo">
+      @if (!isCollapsed) {
+      <h1>Waves</h1>
+      }
+    </div>
+
+    <!-- Default Mode -->
+    @if (currentMode === 'default') {
+    <ul nz-menu nzTheme="light" nzMode="inline" [nzInlineCollapsed]="isCollapsed">
+      @for (menu of defaultMenus; track menu.title) {
+      @if (menu.type === 'item') {
+      <li nz-menu-item nzMatchRouter>
+        <a [routerLink]="menu.link">
+          <span nz-icon [nzType]="menu.icon"></span>
+          <span>{{ menu.title }}</span>
+        </a>
+      </li>
+      }
+      }
+    </ul>
+
+    <div class="sidebar-bottom">
+      <div class="inbox-item" role="button" tabindex="0" (click)="goToInbox()">
+        <nz-icon nzType="message" nzTheme="outline" />
+        @if (!isCollapsed) {
+        <span class="inbox-text">Inbox</span>
+        <span class="inbox-count">2</span>
+        }
+      </div>
+
+      <div nz-dropdown [nzDropdownMenu]="userMenu" class="user-box" role="button" tabindex="0">
+        <img
+          src="https://img.freepik.com/free-photo/portrait-white-man-isolated_53876-40306.jpg?semt=ais_hybrid&w=740&q=80"
+          class="user-img" alt="user profile image">
+        @if (!isCollapsed) {
+        <div class="user-info">
+          <div class="user-name">Pratyush Mohanty</div>
+          <div class="user-email">pratyush@gmail.com</div>
+        </div>
+        }
+      </div>
+
+      <nz-dropdown-menu #userMenu="nzDropdownMenu">
+        <ul nz-menu class="userMenu">
+          @for (item of userMenuItems; track item.label) {
+          <li nz-menu-item class="userMenuList" (click)="handleUserMenuItemClick(item)">
+            <span nz-icon [nzType]="item.icon"></span>
+            <span class="text">{{ item.label }}</span>
+          </li>
+          }
+        </ul>
+      </nz-dropdown-menu>
+    </div>
+    }
+
+    <!-- System Management -->
+    @if (currentMode === 'system-management') {
+    <ul nz-menu nzTheme="light" nzMode="inline" [nzInlineCollapsed]="isCollapsed">
+      <li nz-menu-item class="back-menu">
+        <a (click)="backToMain()">
+          <span nz-icon nzType="arrow-left"></span>
+          <span>Back to Main</span>
+        </a>
+      </li>
+
+      @for (menu of systemManagementMenus; track menu.title) {
+      @if (menu.type === 'item') {
+      <li nz-menu-item nzMatchRouter>
+        <a [routerLink]="menu.link">
+          <span nz-icon [nzType]="menu.icon"></span>
+          <span>{{ menu.title }}</span>
+        </a>
+      </li>
+      }
+      }
+    </ul>
+    }
+
+    
+
+    <!-- Customer Management -->
+    @if (currentMode === 'customer-management') {
+    <div class="customer-management-container">
+      <ul nz-menu nzTheme="light" nzMode="inline" [nzInlineCollapsed]="isCollapsed">
+        <li nz-menu-item class="back-menu">
+          <a (click)="backToMain()">
+            <span nz-icon nzType="arrow-left"></span>
+            <span>Back to Main</span>
+          </a>
+        </li>
+
+        <!-- Menu selector area -->
+        <li nz-menu-item class="menu-selector-container">
+          <div nz-dropdown [nzDropdownMenu]="customerMenu" class="menu-selector" role="button" tabindex="0">
+            <div class="selected-menu">
+              <span class="menu-text">{{customer_management_current_menue}}</span>
+            </div>
+          </div>
+        </li>
+
+        <nz-dropdown-menu #customerMenu="nzDropdownMenu">
+          <ul nz-menu class="customer-management-dropdown">
+            @for (item of customerMenuItems; track item.label) {
+            <li nz-menu-item class="dropdown-item" (click)="handleCustomerManagementMenu(item.label)">
+              <span class="text">{{ item.label }}</span>
+            </li>
+            }
+          </ul>
+        </nz-dropdown-menu>
+
+        <!-- Search bar -->
+        <li class="search-container">
+          <div class="search-box">
+            <span nz-icon nzType="search" class="search-icon"></span>
+            <input type="text" placeholder="Search Issue.." 
+                   [(ngModel)]="customerSearchQuery" 
+                   (input)="filterCustomerIssues()"
+                   class="search-input">
+            @if (customerSearchQuery) {
+            <span nz-icon nzType="close" class="clear-icon" (click)="clearCustomerSearch()"></span>
+            }
+          </div>
+        </li>
+
+        <!-- Issues list based on selected menu -->
+        @if (customer_management_current_menue === 'Customer Management') {
+          @for (issue of filteredCustomerManagementIssues; track issue.issue) {
+            <li nz-menu-item nzMatchRouter class="issue-item">
+              <a [routerLink]="issue.link || '#'">
+                @if (issue.icon) {
+                }
+                <span>{{ issue.issue }}</span>
+              </a>
+            </li>
+          }
+        }
+
+        @if (customer_management_current_menue === 'Payment & Billing Management') {
+          @for (issue of filteredPaymentBillingIssues; track issue.issue) {
+            <li nz-menu-item nzMatchRouter class="issue-item">
+              <a [routerLink]="issue.link || '#'">
+                @if (issue.icon) {
+                }
+                <span>{{ issue.issue }}</span>
+              </a>
+            </li>
+          }
+        }
+
+        @if (customer_management_current_menue === 'Subscription & Billing Management') {
+          @for (issue of filteredSubscriptionBillingIssues; track issue.issue) {
+            <li nz-menu-item nzMatchRouter class="issue-item">
+              <a [routerLink]="issue.link || '#'">
+                @if (issue.icon) {
+                }
+                <span>{{ issue.issue }}</span>
+              </a>
+            </li>
+          }
+        }
+         <!-- Add this new condition for Unit & Role Management -->
+    @if (customer_management_current_menue === 'Unit & Role Management') {
+      @for (issue of filteredUnitRoleManagementIssues; track issue.issue) {
+        <li nz-menu-item nzMatchRouter class="issue-item">
+          <a [routerLink]="issue.link || '#'">
+           
+            <span>{{ issue.issue }}</span>
+          </a>
+        </li>
+      }
+    }
+
+        <!-- No results message -->
+        @if (getCurrentFilteredIssues().length === 0) {
+        <li class="no-results">
+          <div class="no-results-content">
+            <span nz-icon nzType="file-search" class="no-results-icon"></span>
+            <span>No issues found</span>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+    }
+
+    <!-- Other management modes (keep as is) -->
+    <!-- monitoring-management, asset-management, unit-team-management -->
+
+  </nz-sider>
+
+  <nz-layout class="!bg-white">
+    <nz-header>
+      <div class="app-header">
+        <span class="header-trigger" (click)="isCollapsed = !isCollapsed" role="button" tabindex="0">
+          <nz-icon class="trigger" [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'" />
+        </span>
+      </div>
+    </nz-header>
+
+    <nz-content>
+      <div class="inner-content">
+        <router-outlet></router-outlet>
+      </div>
+    </nz-content>
+  </nz-layout>
+</nz-layout>

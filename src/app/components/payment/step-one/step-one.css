@@ -1,0 +1,37 @@
+.response-container {
+  padding: 20px;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.section-block {
+  margin-bottom: 30px;
+  padding: 15px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.section-header {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.table,
+.kv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td,
+.kv-table td {
+  border: 1px solid #ddd;
+  padding: 6px 10px;
+}
+
+.kv-key {
+  width: 30%;
+  font-weight: bold;
+  background: #f5f5f5;
+}

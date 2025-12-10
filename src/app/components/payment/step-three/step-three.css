@@ -1,0 +1,163 @@
+/* step-three.css */
+
+/* Root container */
+.step-three-container {
+  max-width: 980px;
+  margin: 18px auto;
+  padding: 18px;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(20,20,30,0.06);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color: #222;
+}
+
+/* Headings */
+.step-three-container h2 {
+  margin: 0 0 10px 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.step-three-container h3 {
+  margin: 14px 0 8px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Dynamic form wrapper */
+.dynamic-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* Single form block (each key) */
+.form-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fbfbfd;
+  border: 1px solid #eef0f6;
+}
+
+/* Label */
+.form-block label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #0f1724;
+}
+
+/* Input styles */
+.input-box {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #d7dbe6;
+  background: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+
+.input-box:focus {
+  border-color: #7c9cff;
+  box-shadow: 0 4px 14px rgba(124,156,255,0.12);
+}
+
+/* Select for booleans */
+.form-block select.input-box {
+  height: 36px;
+  padding-top: 6px;
+}
+
+/* Nested object block */
+.nested-block {
+  padding: 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px dashed #e6e9f2;
+}
+
+.nested-block table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.nested-block td {
+  padding: 6px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f2f4f8;
+  font-size: 14px;
+}
+
+/* Array block */
+.array-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.array-block p {
+  margin: 0;
+  font-size: 13px;
+  color: #586276;
+}
+
+/* Buttons */
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #2468ff 0%, #0f46d9 100%);
+  border: none;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(15,70,217,0.12);
+  transition: transform .08s ease, box-shadow .12s ease;
+}
+
+.submit-btn:hover { transform: translateY(-1px); }
+.submit-btn:active { transform: translateY(0); box-shadow: 0 6px 14px rgba(15,70,217,0.08); }
+
+/* Response block */
+.response-block {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f7fbff;
+  border: 1px solid #e6f0ff;
+}
+
+.response-block pre {
+  margin: 10px 0 0 0;
+  padding: 12px;
+  background: #0b0f14;
+  color: #e6eefc;
+  border-radius: 6px;
+  max-height: 360px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Small utilities */
+.key { font-weight: 700; color: #111827; }
+.value { color: #253348; }
+
+@media (min-width: 720px) {
+  .dynamic-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .form-block { padding: 14px; }
+}

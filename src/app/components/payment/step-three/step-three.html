@@ -1,0 +1,64 @@
+<div class="step-three-container">
+
+  <h2>Step 3 – Test & Resolve</h2>
+
+  <h3>Generated Payload</h3>
+
+  <!-- Auto Generated Dynamic Form -->
+  <div class="dynamic-form">
+
+    <!-- Loop through all keys -->
+    <div *ngFor="let key of objectKeys(formModel)" class="form-block">
+
+      <label>{{ key | titlecase }}</label>
+
+      <!-- PRIMITIVE FIELD -->
+      <input 
+        *ngIf="isPrimitive(formModel[key])"
+        [(ngModel)]="formModel[key]"
+        class="input-box" />
+
+      <!-- BOOLEAN -->
+      <select 
+        *ngIf="typeof formModel[key] === 'boolean'"
+        [(ngModel)]="formModel[key]"
+        class="input-box">
+        <option [value]="true">True</option>
+        <option [value]="false">False</option>
+      </select>
+
+      <!-- OBJECT → Recursive table-like display -->
+      <div *ngIf="isObject(formModel[key])" class="nested-block">
+        <table>
+          <tr *ngFor="let subKey of objectKeys(formModel[key])">
+            <td>{{ subKey }}</td>
+            <td>
+              <input [(ngModel)]="formModel[key][subKey]" class="input-box" />
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- ARRAY (only primitive arrays supported dynamically) -->
+      <div *ngIf="isArray(formModel[key])" class="array-block">
+        <p>Array fields detected – editable if primitives</p>
+        <div *ngFor="let item of formModel[key]; let i = index">
+          <input [(ngModel)]="formModel[key][i]" class="input-box" />
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Submit button -->
+  <button class="submit-btn" (click)="submit()">Test</button>
+
+
+  <!-- Dynamic Backend Response -->
+  <div *ngIf="result" class="response-block">
+    <h3>Backend Response</h3>
+
+    <pre>{{ result | json }}</pre>
+  </div>
+
+</div>

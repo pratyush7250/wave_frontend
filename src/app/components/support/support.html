@@ -1,0 +1,33 @@
+<nz-layout class="sd-layout">
+  <div class="sd-header">
+    <div class="sd-heading">
+      <!-- Using a placeholder logo - replace with your actual logo path -->
+      <div class="sd-title">
+        <h2>Support Dashboard</h2>
+        <p>Quickly access tickets, verify user details, and perform actions to help customers without friction.</p>
+      </div>
+    </div>
+  </div>
+
+  <nz-content class="sd-content">
+    <div class="cards-grid">
+      <div
+        class="sd-card"
+        *ngFor="let card of cards"
+        (click)="onCardClick(card)"
+        role="button"
+        tabindex="0"
+        (keydown.enter)="onCardClick(card)"
+      >
+        <div class="card-inner">
+          <nz-icon [nzType]="card.icon" nzTheme="outline" class="card-icon"></nz-icon>
+
+          <div class="card-text">
+            <div class="card-title">{{ card.title }}</div>
+            <div *ngIf="card.subtitle" class="card-subtitle">{{ card.subtitle }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nz-content>
+</nz-layout>

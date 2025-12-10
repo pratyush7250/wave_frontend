@@ -1,0 +1,140 @@
+ <div class="assigned-ticket-page">
+
+        <!-- Page Title -->
+        <h2 class="page-title">Assigned Tickets</h2>
+        <p class="page-subtext">
+            Quickly access tickets, verify user details, and perform actions to help customers without friction.
+        </p>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-card" data-type="Total">
+                <span nz-icon nzType="file-text" nzTheme="outline" class="stat-icon blue"></span>
+                <div class="stat-text">
+                    <p>Total Tickets</p>
+                    <h3>{{ filteredStats().total }}</h3>
+                </div>
+            </div>
+
+            <div class="stat-card" data-type="High">
+                <span nz-icon nzType="alert" nzTheme="outline" class="stat-icon red"></span>
+                <div class="stat-text">
+                    <p>High Priority</p>
+                    <h3>{{ filteredStats().high }}</h3>
+                </div>
+            </div>
+
+            <div class="stat-card" data-type="Medium">
+                <span nz-icon nzType="clock-circle" nzTheme="outline" class="stat-icon yellow"></span>
+                <div class="stat-text">
+                    <p>Medium Priority</p>
+                    <h3>{{ filteredStats().medium }}</h3>
+                </div>
+            </div>
+
+            <div class="stat-card" data-type="Low">
+                <span nz-icon nzType="check-circle" nzTheme="outline" class="stat-icon green"></span>
+                <div class="stat-text">
+                    <p>Low Priority</p>
+                    <h3>{{ filteredStats().low }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search + Filters -->
+        <div class="filter-row">
+            
+            <!-- Search -->
+            <nz-input-group nzPrefixIcon="search" class="search-box">
+                <input 
+                    type="text" 
+                    nz-input 
+                    placeholder="Search Ticket ID or Subject" 
+                    [ngModel]="searchText()" 
+                    (ngModelChange)="searchText.set($event)"
+                />
+            </nz-input-group>
+
+            <!-- Filters -->
+            <div class="filter-controls">
+                
+                <label class="filter-label">Priority</label>
+                <nz-select 
+                    [ngModel]="selectedPriority()" 
+                    (ngModelChange)="selectedPriority.set($event)" 
+                    nzPlaceHolder="Priority"
+                    nzStyle="width: 140px;"
+                >
+                    <nz-option nzLabel="All" nzValue="All"></nz-option>
+                    <nz-option nzLabel="High" nzValue="High"></nz-option>
+                    <nz-option nzLabel="Medium" nzValue="Medium"></nz-option>
+                    <nz-option nzLabel="Low" nzValue="Low"></nz-option>
+                </nz-select>
+
+                <label class="filter-label role-label">Role</label>
+                <nz-select 
+                    [ngModel]="selectedRole()" 
+                    (ngModelChange)="selectedRole.set($event)" 
+                    nzPlaceHolder="Role"
+                    nzStyle="width: 180px;"
+                >
+                    <nz-option nzLabel="All Roles" nzValue="All"></nz-option>
+                    <nz-option nzLabel="Asset Management" nzValue="Asset Management"></nz-option>
+                    <nz-option nzLabel="Customer Support" nzValue="Customer Support"></nz-option>
+                    <nz-option nzLabel="Finance Team" nzValue="Finance Team"></nz-option>
+                </nz-select>
+
+            </div>
+        </div>
+
+        <!-- Ticket Table -->
+        <nz-table 
+            #basicTable 
+            [nzData]="filteredTickets()" 
+            [nzShowPagination]="true" 
+            [nzPageSize]="10"
+            class="ticket-table"
+            nzSize="middle"
+        >
+            <thead>
+                <tr>
+                    <th class="w-1/12">ID</th>
+                    <th class="w-4/12">Subject</th>
+                    <th class="w-1/12">Priority</th>
+                    <th class="w-2/12">Assignee</th>
+                    <th class="w-2/12">Role</th>
+                    <th class="w-1/12">Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (item of basicTable.data; track item.id) {
+                    <tr>
+                        <td class="ticket-id">{{ item.id }}</td>
+                        <td class="ticket-subject">{{ item.subject }}</td>
+                        <td>
+                            <nz-tag [nzColor]="priorityColor(item.priority)" class="priority-tag">
+                                {{ item.priority }}
+                            </nz-tag>
+                        </td>
+                        <td>
+                            <div class="assignee">
+                                <!-- Using placeholder image. In a real app, always use NgOptimizedImage. -->
+                                <img [src]="item.profile" [alt]="item.assignee" class="avatar" />
+                                <span>{{ item.assignee }}</span>
+                            </div>
+                        </td>
+                        <td class="role-cell">{{ item.role }}</td>
+                        <td class="due-date">{{ item.dueDate }}</td>
+                    </tr>
+                }
+            </tbody>
+        </nz-table>
+        
+        <!-- Empty State -->
+        @if (filteredTickets().length === 0) {
+            <div class="no-data">
+                <nz-empty nzNotFoundImage="simple" nzNotFoundContent="No tickets match your filter criteria."></nz-empty>
+            </div>
+        }
+
+    </div>

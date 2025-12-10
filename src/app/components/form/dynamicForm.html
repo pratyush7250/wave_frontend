@@ -1,0 +1,94 @@
+<form
+  class="form-container"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+
+  <ng-container *ngFor="let field of schema">
+
+    <div class="form-group">
+
+      <label class="form-label">{{ field.label }}</label>
+
+      <ng-container [ngSwitch]="field.type">
+
+        <!-- TEXT -->
+        <input
+          *ngSwitchCase="'text'"
+          nz-input
+          type="text"
+          class="form-input"
+          [formControlName]="field.name"
+          [placeholder]="field.placeholder"
+        />
+
+        <!-- EMAIL -->
+        <input
+          *ngSwitchCase="'email'"
+          nz-input
+          type="email"
+          class="form-input"
+          [formControlName]="field.name"
+          [placeholder]="field.placeholder"
+        />
+
+        <!-- PASSWORD -->
+        <input
+          *ngSwitchCase="'password'"
+          nz-input
+          type="password"
+          class="form-input"
+          [formControlName]="field.name"
+          [placeholder]="field.placeholder"
+        />
+
+        <!-- DROPDOWN -->
+        <nz-select
+          *ngSwitchCase="'dropdown'"
+          class="form-select"
+          [formControlName]="field.name"
+          [nzPlaceHolder]="field.placeholder"
+        >
+          <nz-option
+            *ngFor="let opt of field.options"
+            [nzLabel]="opt.label"
+            [nzValue]="opt.value">
+          </nz-option>
+        </nz-select>
+
+        <!-- FALLBACK -->
+        <input
+          *ngSwitchDefault
+          nz-input
+          class="form-input"
+          [type]="field.type"
+          [formControlName]="field.name"
+        />
+
+      </ng-container>
+
+      <!-- ERROR -->
+      <div
+        class="error-message"
+        *ngIf="form.get(field.name)?.invalid &&
+               form.get(field.name)?.touched"
+      >
+        {{ field.label }} is invalid
+      </div>
+
+    </div>
+
+  </ng-container>
+
+  <!-- BUTTON -->
+  <div class="form-actions">
+    <button
+      nz-button
+      nzType="primary"
+      class="submit-btn"
+    >
+      Submit
+    </button>
+  </div>
+
+</form>

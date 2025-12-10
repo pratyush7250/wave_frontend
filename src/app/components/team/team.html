@@ -1,0 +1,392 @@
+<div class="members-wrapper">
+
+    <h2 class="page-title">Internal Members</h2>
+    <p class="page-subtitle">
+        Create, assign authority, delete, activate, and deactivate admin for different sections of the system.
+    </p>
+    <div class="main-container">
+
+        <button nz-button nzType="primary" class="invite-btn" (click)="openInviteModal()">
+            <span nz-icon nzType="user-add" nzTheme="outline"></span>
+            Invite Member
+        </button>
+    </div>
+    <nz-tabs nzType="card" [(nzSelectedIndex)]="selectedTab" class="custom-tabs">
+
+        <nz-tab nzTitle="Internal Members">
+            <div class="content-card">
+
+                <div class="header-row">
+                    <div>
+                        <h3 class="section-title">Internal Members ({{ filteredMembers().length }} )</h3>
+                        <p class="section-desc">Create, assign authority & manage internal members.</p>
+                    </div>
+
+                </div>
+
+                <div class="filters-card">
+                    <div class="filters-row">
+                        <nz-input-group nzPrefixIcon="search">
+                            <input type="text" class="search" nz-input placeholder="Search Member"
+                                [(ngModel)]="searchText" />
+                        </nz-input-group>
+
+                        <nz-select nzPlaceHolder="Select Role" [(ngModel)]="filterRole" class="filter-select">
+                            <nz-option nzValue="" nzLabel="All Roles"></nz-option>
+                            @for (r of roles; track r) {
+                            <nz-option [nzValue]="r" [nzLabel]="r"></nz-option>
+                            }
+                        </nz-select>
+
+                        <nz-select nzPlaceHolder="Select Status" [(ngModel)]="filterStatus" class="filter-select">
+                            <nz-option nzValue="" nzLabel="All Statuses"></nz-option>
+                            <nz-option nzValue="Active" nzLabel="Active"></nz-option>
+                            <nz-option nzValue="Inactive" nzLabel="Inactive"></nz-option>
+                        </nz-select>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <nz-table #tbl [nzData]="filteredMembers()" nzBordered [nzPaginationPosition]="'bottom'">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Last Activity</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (m of tbl.data; track m.email) {
+                            <tr>
+                                <td class="name" (click)="openUserDrawer(m)">
+                                    <div class="assignee">
+                                        <img [src]="m.profile" [alt]="m.name" class="avatar" />
+                                        <span>{{ m.name }}</span>
+                                    </div>
+                                </td>
+                                <td class="email">{{ m.email }}</td>
+                                <td><nz-tag [nzColor]="getRoleColor(m.role)">{{ m.role }}</nz-tag></td>
+                                <td>
+                                    <nz-badge [nzStatus]="m.status === 'Active' ? 'success' : 'error'"
+                                        [nzText]="m.status"></nz-badge>
+                                </td>
+                                <td class="date">{{ m.activity }}</td>
+                                <td>
+                                    <button nz-button nzType="link" nzSize="small" (click)="openUserDrawer(m)">View
+                                        / Edit</button>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </nz-table>
+                </div>
+            </div>
+        </nz-tab>
+
+        <nz-tab nzTitle="Invited">
+            <div class="content-card">
+
+                <div class="header-row">
+                    <div>
+                        <h3 class="section-title">Invited Members ({{ invited().length }})</h3>
+                        <p class="section-desc">Manage pending invitations & re-send invites.</p>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <nz-table #invTbl [nzData]="invited()" nzBordered>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Invitation Sent</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (m of invTbl.data; track m.email) {
+                            <tr>
+                                <td class="name">
+                                    <div class="assignee">
+                                        <img [src]="m.profile" [alt]="m.name" class="avatar" />
+                                        <span>{{ m.name }}</span>
+                                    </div>
+                                </td>
+                                <td class="email">{{ m.email }}</td>
+                                <td><nz-tag [nzColor]="getRoleColor(m.role)">{{ m.role }}</nz-tag></td>
+                                <td class="date">{{ m.inviteDate }}</td>
+                                <td>
+                                    <nz-badge [nzStatus]="m.status === 'Pending' ? 'processing' : 'error'"
+                                        [nzText]="m.status"></nz-badge>
+                                </td>
+                                <td class="action-links">
+                                    <button nz-button nzType="link" nzSize="small">Resend</button>
+                                    <span>|</span>
+                                    <button nz-button nzType="link" nzDanger nzSize="small">Cancel</button>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </nz-table>
+                </div>
+            </div>
+        </nz-tab>
+
+        <nz-tab nzTitle="Request">
+            <div class="content-card">
+
+                <div class="header-row">
+                    <div>
+                        <h3 class="section-title">Suspended Members ({{ suspended().length }})</h3>
+                        <p class="section-desc">Review and activate suspended accounts.</p>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <nz-table #susTbl [nzData]="suspended()" nzBordered>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Request Received</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (m of susTbl.data; track m.email) {
+                            <tr>
+                                <td class="name">
+                                    <div class="assignee">
+                                        <img [src]="m.profile" [alt]="m.name" class="avatar" />
+                                        <span>{{ m.name }}</span>
+                                    </div>
+                                </td>
+                                <td class="email">{{ m.email }}</td>
+                                <td><nz-tag [nzColor]="getRoleColor(m.role)">{{ m.role }}</nz-tag></td>
+                                <td class="date">{{ m.date }}</td>
+                                <td>
+                                    <nz-badge [nzStatus]="m.status === 'Pending' ? 'processing' : 'error'"
+                                        [nzText]="m.status"></nz-badge>
+                                </td>
+                                <td class="action-links">
+                                    <button nz-button nzType="link" nzSize="small">Accept</button>
+                                    <span>|</span>
+                                    <button nz-button nzType="link" nzDanger nzSize="small">Delete</button>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </nz-table>
+                </div>
+            </div>
+        </nz-tab>
+    </nz-tabs>
+
+    <ng-template #inviteModalTemplate>
+        <form nz-form [formGroup]="inviteForm">
+            <div class="modal-body-content">
+                <p class="section-desc" style="margin-bottom: 20px;">
+                    Send an invitation to a new internal team member. They will receive an email to set up their
+                    account.
+                </p>
+
+                <nz-form-item>
+                    <nz-form-label nzRequired nzFor="name">Full Name</nz-form-label>
+                    <nz-form-control nzErrorTip="Please input the member's name!">
+                        <input nz-input formControlName="name" placeholder="Enter full name" id="name" />
+                    </nz-form-control>
+                </nz-form-item>
+
+                <nz-form-item>
+                    <nz-form-label nzRequired nzFor="email">Email Address</nz-form-label>
+                    <nz-form-control nzErrorTip="Please input a valid email!">
+                        <input nz-input formControlName="email" placeholder="Enter email address" id="email" />
+                    </nz-form-control>
+                </nz-form-item>
+
+                <nz-form-item>
+                    <nz-form-label nzRequired nzFor="role">Role</nz-form-label>
+                    <nz-form-control nzErrorTip="Please select a role!">
+                        <nz-select formControlName="role" nzPlaceHolder="Select an access role" id="role">
+                            @for (r of roles; track r) {
+                            <nz-option [nzValue]="r" [nzLabel]="r"></nz-option>
+                            }
+                        </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+
+                <nz-form-item>
+                    <nz-form-label nzFor="description">Description (Optional)</nz-form-label>
+                    <nz-form-control>
+                        <textarea nz-input formControlName="description" rows="3"
+                            placeholder="Add a brief description or note for the invitation"></textarea>
+                    </nz-form-control>
+                </nz-form-item>
+            </div>
+        </form>
+    </ng-template>
+
+
+    <nz-drawer [nzVisible]="userDrawerVisible()" nzPlacement="right" [nzClosable]="false" [nzWidth]="470"
+        (nzOnClose)="closeUserDrawer()" class="user-profile-drawer">
+        <ng-container *nzDrawerContent>
+            @if (selectedUser(); as user) {
+            <div class="custom-drawer-header">
+                <div class="header-actions-icons left-icons">
+                    <div class="icon-box">
+                        <span nz-icon nzType="message" nzTheme="outline" class="action-icon"></span>
+                    </div>
+                    <div class="icon-box">
+                        <span nz-icon nzType="mail" nzTheme="outline" class="action-icon"></span>
+                    </div>
+                    <div class="icon-box">
+
+                        <span nz-icon nzType="ellipsis" nzTheme="outline" class="action-icon"></span>
+                    </div>
+                </div>
+                <span nz-icon nzType="close" nzTheme="outline" class="action-icon close-icon"
+                    (click)="closeUserDrawer()"></span>
+            </div>
+
+            <div class="drawer-profile-info">
+                <div class="profile-avatar-large">
+                    <img [src]="user.profile" [alt]="user.name" class="avatar-large-img" />
+                </div>
+
+                <div class="user-main-details">
+                    <div class="user-name-status">
+                        <h3 class="profile-name">{{ user.name }}</h3>
+                        <nz-badge [nzStatus]="user.status === 'Active' ? 'success' : 'error'" [nzText]="user.status"
+                            class="status-dot-badge">
+                        </nz-badge>
+                    </div>
+
+                    <p class="profile-email">
+                        <span nz-icon nzType="mail" nzTheme="outline"></span>
+                        {{ user.email }}
+                    </p>
+                </div>
+            </div>
+
+            <nz-tabs nzType="line" class="profile-tabs">
+                <nz-tab nzTitle="Profile">
+                    <div class="profile-details-section">
+                        <form nz-form [formGroup]="editProfileForm" (ngSubmit)="saveProfileChanges()">
+                            <div class="form-header-row">
+                                <h4 class="section-title">Personal Details</h4>
+                                <button nz-button nzType="primary" nzSize="small" class="edit-profile-btn"
+                                    [disabled]="editProfileForm.invalid || !editProfileForm.dirty"
+                                    type="submit">Save</button>
+                            </div>
+
+                            <nz-form-item class="drawer-form-item">
+                                <nz-form-label class="detail-label" nzFor="editName">Full Name</nz-form-label>
+                                <nz-form-control class="detail-value-control" nzErrorTip="Please input the name!">
+                                    <input nz-input formControlName="name" id="editName" />
+                                </nz-form-control>
+                            </nz-form-item>
+
+                            <nz-form-item class="drawer-form-item">
+                                <nz-form-label class="detail-label" nzFor="editEmail">Email</nz-form-label>
+                                <nz-form-control class="detail-value-control" nzErrorTip="Please input a valid email!">
+                                    <input nz-input formControlName="email" id="editEmail" />
+                                </nz-form-control>
+                            </nz-form-item>
+
+                            <nz-form-item class="drawer-form-item">
+                                <nz-form-label class="detail-label" nzFor="editRole">Role</nz-form-label>
+                                <nz-form-control class="detail-value-control" nzErrorTip="Please select a role!">
+                                    <nz-select formControlName="role" id="editRole">
+                                        @for (r of roles; track r) {
+                                        <nz-option [nzValue]="r" [nzLabel]="r"></nz-option>
+                                        }
+                                    </nz-select>
+                                </nz-form-control>
+                            </nz-form-item>
+                            
+                        </form>
+                    </div>
+                </nz-tab>
+
+                <nz-tab nzTitle="Access & Permission">
+                    <div class="tab-placeholder">
+                        <h4 class="section-title">Role & Permission</h4>
+                        <p class="section-desc">User role:
+                            <nz-tag [nzColor]="getRoleColor(user.role)">{{ user.role }}</nz-tag>
+                            (determined by the selected role in the Profile tab).
+                        </p>
+
+                        <nz-divider></nz-divider>
+
+                        <div class="permission-list">
+                            @for (perm of user.permissions; track perm.key) {
+                            <div class="permission-item">
+                                <div class="permission-text">
+                                    <h5 class="permission-title">{{ perm.name }}</h5>
+                                    <p class="permission-desc">{{ perm.description }}</p>
+                                </div>
+                                <nz-switch [(ngModel)]="perm.value" class="permission-switch"></nz-switch>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                </nz-tab>
+
+                <nz-tab nzTitle="Activity Log">
+                    <div class="tab-placeholder">
+                        <div class="activity-header-row">
+                            <h4 class="section-title">Latest Activities</h4>
+                            <span class="activity-count">{{ getVisibleActivities(user.activityLog).length }}</span>
+                            @if (visibleActivityCount() < user.activityLog.length) { <button nz-button nzType="link"
+                                nzSize="small" class="view-all-link" (click)="viewAllActivities()">
+                                View All Activity
+                                </button>
+                                } @else if (user.activityLog.length > 3) {
+                                <span class="view-all-link">Showing All Activity ({{ user.activityLog.length
+                                    }})</span>
+                                }
+
+                        </div>
+                        <div class="activity-log-timeline">
+                            @for (activity of getVisibleActivities(user.activityLog); track $index) {
+                            <div class="activity-item"
+                                [class.last-activity]="$index === getVisibleActivities(user.activityLog).length - 1">
+                                <div class="timeline-icon"
+                                    [ngClass]="{'chat-icon': activity.type === 'comment', 'progress-icon': activity.type === 'status', 'file-icon': activity.type === 'file'}">
+                                </div>
+                                <div class="activity-content">
+                                    <p class="activity-text"><strong>{{ activity.actor }}</strong> {{
+                                        activity.details
+                                        }}</p>
+                                    <p class="activity-date">{{ activity.date }}</p>
+
+                                </div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                </nz-tab>
+            </nz-tabs>
+
+            <nz-divider class="footer-divider"></nz-divider>
+
+            <div class="action-buttons">
+                <button nz-button nzDanger (click)="toggleUserStatus(user)">
+                    {{ user.status === 'Active' ? 'Deactivate' : 'Activate' }} Account
+                </button>
+            </div>
+
+            }
+        </ng-container>
+    </nz-drawer>
+</div>

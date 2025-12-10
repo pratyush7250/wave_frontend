@@ -1,0 +1,67 @@
+.section-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.section-block {
+  margin-bottom: 25px;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.section-header {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.status-green {
+  color: #0a8a0a;
+  font-weight: 600;
+}
+
+.status-red {
+  color: #d11a1a;
+  font-weight: 600;
+}
+
+/* TABLES */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.table th,
+.table td {
+  padding: 8px;
+  border: 1px solid #ccc;
+}
+
+/* KEY–VALUE TABLE */
+.kv-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #e4e4e4;
+}
+
+/* LOGS */
+.log-box {
+  background: #111;
+  color: #e0e0e0;
+  padding: 12px;
+  border-radius: 6px;
+  font-family: monospace;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.log-line {
+  padding: 4px 0;
+  border-bottom: 1px solid #333;
+}
+
+.primitive {
+  padding: 5px;
+}

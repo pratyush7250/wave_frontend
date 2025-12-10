@@ -1,0 +1,604 @@
+/* BASE STYLES */
+.members-wrapper {
+  padding: 30px 40px;
+  position: relative;
+  background: #fff;
+}
+
+/* TITLE */
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.page-subtitle {
+  margin-top: 4px;
+  color: #7d7d7d;
+  font-size: 14px;
+}
+
+/* TABS */
+.custom-tabs {
+  margin-top: 24px;
+}
+
+.main-container {
+  display: flex;
+  width: 100%;
+  align-items: end;
+  justify-content: end;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  margin-right: 10px;
+  object-fit: cover;
+  border: 2px solid #f3f4f6;
+}
+
+.assignee {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+/* Ant Design Tabs Overrides (Main Content) */
+::ng-deep .ant-tabs-card>.ant-tabs-nav .ant-tabs-tab {
+  background: #f0f2f5 !important;
+  padding: 12px 28px !important;
+  border-radius: 8px 8px 0 0 !important;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+::ng-deep .ant-tabs-tab-active {
+  background: #ffffff !important;
+  color: #1677ff !important;
+  border-bottom-color: #fff !important;
+}
+
+/* CARD */
+.content-card {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  padding: 25px;
+  border-radius: 0 8px 8px 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* HEADER */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.section-desc {
+  font-size: 13px;
+  margin-top: 4px;
+  color: #858585;
+}
+
+.invite-btn {
+  height: 40px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* FILTER BLOCK */
+.filters-card {
+  background: #f7f7f7;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #eee;
+  margin-bottom: 20px;
+}
+
+.filters-row {
+  display: flex;
+  gap: 14px;
+}
+
+.filters-row nz-input-group {
+  flex: 1;
+}
+
+.filter-select {
+  min-width: 150px;
+}
+
+/* TABLES */
+.table-card {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #f0f0f0;
+}
+
+/* Table head */
+::ng-deep .ant-table thead>tr>th {
+  background: #f7ffef !important;
+  font-weight: 600 !important;
+  padding: 12px 16px !important;
+  font-size: 13px !important;
+  color: #2c2c2c;
+}
+
+/* Table body */
+::ng-deep .ant-table tbody>tr>td {
+  padding: 12px 16px !important;
+  font-size: 14px !important;
+}
+
+/* TEXT STYLES */
+.name {
+  font-weight: 500;
+  color: #1677ff;
+  cursor: pointer;
+}
+
+/* TAG */
+::ng-deep .ant-tag {
+  font-size: 12px !important;
+  padding: 4px 12px !important;
+  font-weight: 500;
+  border-radius: 16px !important;
+  height: auto;
+}
+
+/* =======================================
+   DRAWER STYLES (User Profile) - REWRITE
+   ======================================= */
+
+/* Hide default Ant Design elements */
+.user-profile-drawer ::ng-deep .ant-drawer-header {
+  display: none;
+}
+
+.user-profile-drawer ::ng-deep .ant-drawer-body {
+  padding: 0;
+  height: 100%;
+  display: flex; /* Use flex to manage inner content flow */
+  flex-direction: column;
+}
+
+/* 1. Custom Header (Top bar with action icons and close button) */
+.custom-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px; /* Increased padding for better look */
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 10;
+  border-bottom: 1px solid #f0f0f0; /* Subtle separator */
+}
+
+.header-actions-icons {
+  display: flex;
+  gap: 12px;
+  color: #8c8c8c;
+  font-size: 16px;
+}
+
+.icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #f5f5f5; /* Lighter background for less distraction */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #e8e8e8; /* Lighter border */
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.icon-box:hover {
+  background-color: #e6f7ff; /* Ant-Design Blue Light */
+  border-color: #91d5ff;
+  color: #1677ff;
+}
+
+.action-icon {
+  cursor: pointer;
+  transition: color 0.2s;
+  font-size: 16px;
+  color: inherit; /* Inherit color from parent icon-box:hover */
+}
+
+.close-icon {
+  font-size: 20px;
+  color: #595959;
+}
+
+.close-icon:hover {
+  color: #ff4d4f; /* Red for close action */
+}
+
+/* 2. Profile Info Section (Avatar, Name, Email, Badge) */
+.drawer-profile-info {
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.profile-avatar-large {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #e6f7ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 3px solid #91d5ff; /* Thicker border */
+  overflow: hidden;
+  flex-shrink: 0; /* Prevent avatar from shrinking */
+}
+
+.avatar-large-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-main-details {
+  margin-left: 16px;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Original CSS had these float/margin hacks, removing them in the rewrite:
+  padding-left: 76px;
+  margin-top: -65px;
+  position: relative;
+  width: calc(100% - 76px);
+  float: left; */
+}
+
+.user-name-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.profile-email {
+  margin: 0;
+  font-size: 14px;
+  color: #7d7d7d;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Status Badge in Profile Info */
+.status-dot-badge ::ng-deep .ant-badge-status-dot {
+  display: none;
+}
+
+.status-dot-badge ::ng-deep .ant-badge-status-text {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  /* Custom default style */
+  background: #f0f0f0;
+  color: #595959;
+}
+/* Overriding ng-zorro specific status colors for better visibility in this area */
+.status-dot-badge ::ng-deep .ant-badge-status-success .ant-badge-status-text {
+  background: #f6ffed;
+  color: #52c41a;
+}
+.status-dot-badge ::ng-deep .ant-badge-status-error .ant-badge-status-text {
+  background: #fff1f0;
+  color: #ff4d4f;
+}
+
+
+/* 3. Tabs Styling */
+.profile-tabs {
+  padding: 0 24px;
+  flex-grow: 1;
+  overflow-y: auto;
+  /* Important for scrollable content inside the flex container */
+  padding-bottom: 15px; /* Added bottom padding for visual space */
+}
+
+.profile-tabs ::ng-deep .ant-tabs-nav {
+  margin-bottom: 0; /* Remove default margin */
+}
+
+/* FIX: Remove left padding on nav wrap to make tabs full width in the drawer */
+.profile-tabs ::ng-deep .ant-tabs-nav-wrap {
+  padding-left: 0 !important;
+}
+
+.profile-tabs ::ng-deep .ant-tabs-tab {
+  padding: 12px 0;
+  margin: 0 32px 0 0 !important; /* Increased margin between tabs */
+  font-weight: 600;
+  font-size: 14px;
+  color: #8b8b8b;
+}
+
+/* Active tab style */
+.profile-tabs ::ng-deep .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #1677ff !important;
+}
+
+.profile-tabs ::ng-deep .ant-tabs-ink-bar {
+  background-color: #1677ff !important;
+}
+
+
+/* 4. Profile Details Section (Edit Form) */
+.profile-details-section, .tab-placeholder {
+  position: relative;
+  padding: 15px 0;
+  /* Consistent inner padding for tab content */
+}
+
+.form-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 15px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.edit-profile-btn {
+  border-radius: 6px;
+  font-weight: 600;
+  height: 32px;
+  padding: 0 16px;
+  transition: background-color 0.3s;
+}
+
+.edit-profile-btn[disabled] {
+  opacity: 0.6;
+}
+
+/* Form Styling within Drawer - Enhanced Clarity */
+.drawer-form-item {
+  margin-bottom: 0;
+  padding: 12px 0; /* Increased vertical padding */
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.drawer-form-item:last-of-type {
+  border-bottom: none;
+}
+
+.drawer-form-item ::ng-deep .ant-form-item-control {
+  width: 70%;
+  margin-top: 0;
+}
+
+.drawer-form-item ::ng-deep .ant-form-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-label {
+  color: #858585;
+  font-weight: 500;
+  font-size: 14px;
+  flex-basis: 30%;
+  padding-right: 15px;
+  text-align: left;
+}
+
+.detail-value-control {
+  flex-basis: 70%;
+  text-align: right;
+}
+
+.detail-value-control input, .detail-value-control nz-select {
+  text-align: right;
+  font-weight: 600;
+  color: #1a1a1a;
+  border: 1px solid transparent !important; /* Make border transparent by default */
+  background: transparent !important;
+  transition: all 0.2s;
+}
+
+.detail-value-control input:focus, .detail-value-control input:hover {
+  border-color: #e8e8e8 !important; /* Slight hint on hover/focus */
+  background: #f7f7f7 !important;
+}
+
+.detail-value-control nz-select ::ng-deep .ant-select-selection-item {
+  font-weight: 600;
+  color: #1a1a1a;
+  text-align: right;
+}
+.detail-value-control nz-select ::ng-deep .ant-select-selector {
+  border: none !important;
+  padding: 0 !important;
+}
+
+/* 5. Permission List Styling */
+.permission-list {
+  margin-top: 5px;
+}
+
+.permission-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.permission-text {
+  flex-grow: 1;
+  margin-right: 20px;
+}
+
+.permission-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.permission-desc {
+  font-size: 12px;
+  color: #858585;
+  margin: 0;
+}
+
+/* 6. Activity Log Styling */
+.activity-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.activity-header-row .section-title {
+  font-size: 16px;
+  flex-grow: 1;
+}
+
+.activity-count {
+  background: #fff7e6; /* Lighter, more modern yellow/orange */
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #fa8c16;
+  flex-shrink: 0;
+}
+
+.view-all-link {
+  font-size: 13px;
+  color: #1677ff;
+  font-weight: 500;
+  padding: 0;
+  height: auto;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.view-all-link:hover {
+  text-decoration: underline;
+}
+
+.activity-log-timeline {
+  position: relative;
+  padding-left: 10px; /* Reduced to pull timeline closer to the left */
+}
+
+.activity-item {
+  position: relative;
+  padding-bottom: 20px;
+  padding-left: 20px; /* Space for the timeline dot/line */
+}
+
+/* The vertical line */
+.activity-item:not(.last-activity)::before {
+  content: '';
+  position: absolute;
+  left: 19px; /* Centered relative to the new padding-left */
+  top: 5px;
+  height: calc(100% - 5px);
+  width: 2px;
+  background-color: #f0f0f0;
+}
+
+.timeline-icon {
+  position: absolute;
+  left: 14px; /* Centered relative to the new padding-left */
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #d9d9d9;
+  border: 2px solid #fff;
+  z-index: 2; /* Ensure dot is above the line */
+}
+
+/* Custom icon classes for better look */
+.timeline-icon.chat-icon { background-color: #bae0ff; border-color: #1677ff; }
+.timeline-icon.progress-icon { background-color: #ffc069; border-color: #fa8c16; }
+.timeline-icon.file-icon { background-color: #b7eb8f; border-color: #52c41a; }
+
+
+.activity-content {
+  padding-left: 0; /* Already accounted for in parent .activity-item padding-left */
+}
+
+.activity-text {
+  margin: 0;
+  font-size: 14px;
+  color: #1a1a1a;
+  line-height: 1.4;
+}
+
+.activity-date {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: #a0a0a0;
+}
+
+
+/* 7. Footer Actions */
+.footer-divider {
+  margin: 0 !important;
+}
+.action-buttons {
+  padding: 20px 24px;
+  text-align: center;
+  flex-shrink: 0; /* Prevent buttons from shrinking */
+  background: #f7f7f7; /* Light background for the footer */
+  border-top: 1px solid #f0f0f0;
+}
+
+/* Modal Content (unchanged) */
+.modal-body-content {
+  padding: 8px 0;
+}
+
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .members-wrapper {
+    padding: 16px;
+  }
+
+  .profile-tabs {
+    padding: 0 16px;
+  }
+}

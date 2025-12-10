@@ -1,0 +1,65 @@
+<div class="technical-container" *ngIf="response?.data">
+
+  <h2 class="section-title">Step 2 — Technical Check</h2>
+
+  <!-- LOOP THROUGH ALL KEYS IN BACKEND RESPONSE.data -->
+  <div *ngFor="let key of objectKeys(response.data)" class="section-block">
+
+    <h3 class="section-header">{{ key | titlecase }}</h3>
+
+    <!-- CASE 1: ARRAY -->
+    <ng-container *ngIf="isArray(response.data[key])">
+
+      <!-- ARRAY OF OBJECTS → TABLE -->
+      <table *ngIf="isArrayOfObjects(response.data[key])" class="table">
+        <thead>
+          <tr>
+            <th *ngFor="let col of getObjectKeysOfArray(response.data[key])">
+              {{ col | titlecase }}
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of response.data[key]">
+            <td 
+              *ngFor="let col of getObjectKeysOfArray(response.data[key])"
+              
+              [ngStyle]="{
+                'color': col === 'status'
+                         ? (row[col] > 200 ? 'red' : row[col] === 200 ? 'green' : '')
+                         : ''
+              }"
+            >
+              {{ row[col] }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ARRAY OF TEXT LOGS -->
+      <div *ngIf="!isArrayOfObjects(response.data[key])" class="log-box">
+        <div *ngFor="let line of response.data[key]" class="log-line">
+          {{ line }}
+        </div>
+      </div>
+
+    </ng-container>
+
+    <!-- CASE 2: OBJECT -->
+    <ng-container *ngIf="isObject(response.data[key]) && !isArray(response.data[key])">
+      <table class="kv-table">
+        <tr *ngFor="let subKey of objectKeys(response.data[key])">
+          <td class="kv-key">{{ subKey }}</td>
+          <td class="kv-value">{{ response.data[key][subKey] }}</td>
+        </tr>
+      </table>
+    </ng-container>
+
+    <!-- CASE 3: PRIMITIVE -->
+    <ng-container *ngIf="isPrimitive(response.data[key])">
+      <p class="primitive">{{ response.data[key] }}</p>
+    </ng-container>
+
+  </div>
+</div>
