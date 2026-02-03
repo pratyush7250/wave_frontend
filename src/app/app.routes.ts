@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
 import { Support } from './components/support/support';
-import { Home } from './components/home/home';
 import { Ticket } from './components/ticket/ticket';
 import { Team } from './components/team/team';
-import { Customers } from './components/customers/customers';
-import { InvoiceIssue } from './components/payment/invoice-issue/invoice-issue';
-import { UnitIssue } from './components/payment/unit-issue/unit-issue';
+import { Customers } from './pages/customers/customers'; 
+import { InvoiceIssue } from './pages/payment-invoice/invoice-issue/invoice-issue'; 
+import { UnitIssue } from './pages/unit-team/unit-issue/unit-issue'; 
+import { Home } from './pages/home/home';
 
 export const routes: Routes = [
     { path: '', component: Home, pathMatch: 'full' },

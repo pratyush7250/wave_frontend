@@ -2,13 +2,19 @@
   class="form-container"
   [formGroup]="form"
   (ngSubmit)="submit()"
+  id="df-form"
 >
 
-  <ng-container *ngFor="let field of schema">
+  <ng-container *ngFor="let field of schema; let i = index">
 
-    <div class="form-group">
+    <div class="form-group" id="df-field-group">
 
-      <label class="form-label">{{ field.label }}</label>
+      <label
+        class="form-label"
+        id="df-field-label"
+      >
+        {{ field.label }}
+      </label>
 
       <ng-container [ngSwitch]="field.type">
 
@@ -20,6 +26,7 @@
           class="form-input"
           [formControlName]="field.name"
           [placeholder]="field.placeholder"
+          id="df-text-input"
         />
 
         <!-- EMAIL -->
@@ -30,6 +37,7 @@
           class="form-input"
           [formControlName]="field.name"
           [placeholder]="field.placeholder"
+          id="df-email-input"
         />
 
         <!-- PASSWORD -->
@@ -40,6 +48,7 @@
           class="form-input"
           [formControlName]="field.name"
           [placeholder]="field.placeholder"
+          id="df-password-input"
         />
 
         <!-- DROPDOWN -->
@@ -48,11 +57,13 @@
           class="form-select"
           [formControlName]="field.name"
           [nzPlaceHolder]="field.placeholder"
+          id="df-dropdown-select"
         >
           <nz-option
             *ngFor="let opt of field.options"
             [nzLabel]="opt.label"
-            [nzValue]="opt.value">
+            [nzValue]="opt.value"
+          >
           </nz-option>
         </nz-select>
 
@@ -63,6 +74,7 @@
           class="form-input"
           [type]="field.type"
           [formControlName]="field.name"
+          id="df-generic-input"
         />
 
       </ng-container>
@@ -72,6 +84,7 @@
         class="error-message"
         *ngIf="form.get(field.name)?.invalid &&
                form.get(field.name)?.touched"
+        id="df-field-error"
       >
         {{ field.label }} is invalid
       </div>
@@ -86,6 +99,7 @@
       nz-button
       nzType="primary"
       class="submit-btn"
+      id="df-submit-btn"
     >
       Submit
     </button>

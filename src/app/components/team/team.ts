@@ -1,6 +1,7 @@
-import { Component, signal, computed, ChangeDetectionStrategy, OnInit, ViewChild, TemplateRef } from '@angular/core';
+import { Component, signal, computed, ChangeDetectionStrategy, OnInit, ViewChild, TemplateRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
 
 // Ng-Zorro Imports
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
@@ -19,408 +20,345 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { icons } from '../../shared/icons-provider';
-
-interface ActivityItem {
-    type: 'comment' | 'status' | 'file';
-    actor: string;
-    details: string;
-    date: string;
-    statusChange?: { from: string; to: string };
-    tag?: string;
-}
-
-interface UserPermissions {
-    key: string;
-    name: string;
-    description: string;
-    value: boolean;
-}
-
-interface Member {
-    name: string;
-    email: string;
-    role: string;
-    status: 'Active' | 'Inactive';
-    activity: string;
-    profile: string;
-    permissions: UserPermissions[]; // Centralized Permission
-    activityLog: ActivityItem[]; // Centralized Activity Log
-}
-
-interface Invited {
-    name: string;
-    email: string;
-    role: string;
-    inviteDate: string;
-    status: 'Pending' | 'Expired';
-    profile: string;
-    description: string;
-}
-
-interface Suspended {
-    name: string;
-    email: string;
-    role: string;
-    date: string;
-    profile: string;
-    status: 'Pending' | 'Expired';
-}
+import { TeamService, Member, Invited, Suspended, ActivityItem, ProfileUpdateRequest, DeactivateRequest, InvitationRequest } from '../../service/team.service'; 
+import { finalize } from 'rxjs';
 
 @Component({
-    selector: 'app-root',
-    standalone: true,
-    imports: [
-        CommonModule,
-        FormsModule,
-        ReactiveFormsModule,
-        NzTabsModule,
-        NzInputModule,
-        NzSelectModule,
-        NzTableModule,
-        NzBadgeModule,
-        NzButtonModule,
-        NzIconModule,
-        NzTagModule,
-        NzDrawerModule,
-        NzDividerModule,
-        NzGridModule,
-        NzFormModule,
-        NzSwitchModule
-    ],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './team.html',
-    styleUrl: './team.css',
-    providers: [NzMessageService, FormBuilder, NzModalService]
+  selector: 'app-root',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    HttpClientModule,
+    NzTabsModule,
+    NzInputModule,
+    NzSelectModule,
+    NzTableModule,
+    NzBadgeModule,
+    NzButtonModule,
+    NzIconModule,
+    NzTagModule,
+    NzDrawerModule,
+    NzDividerModule,
+    NzGridModule,
+    NzFormModule,
+    NzSwitchModule
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './team.html',
+  styleUrl: './team.css',
+  providers: [NzMessageService, FormBuilder, NzModalService, TeamService]
 })
 export class Team implements OnInit {
-    @ViewChild('inviteModalTemplate', { static: true })
-    inviteModalTemplate!: TemplateRef<any>;
+  @ViewChild('inviteModalTemplate', { static: true })
+  inviteModalTemplate!: TemplateRef<any>;
 
-    // === State (Standard properties for ngModel binding) ===
-    selectedTab: number = 0;
-    searchText: string = '';
-    filterRole: string = '';
-    filterStatus: string = '';
+  // Services
+  private teamService = inject(TeamService);
+  private fb = inject(FormBuilder);
+  private message = inject(NzMessageService);
+  private modal = inject(NzModalService);
+  private iconService = inject(NzIconService);
 
-    // === State (Signals) ===
-    userDrawerVisible = signal(false);
-    selectedUser = signal<Member | null>(null);
-    visibleActivityCount = signal<number>(3); // State to control visible activities
+  // === State (Standard properties for ngModel binding) ===
+  selectedTab: number = 0;
+  searchText: string = '';
+  filterRole: string = '';
+  filterStatus: string = '';
 
-    roles = ['Admin', 'Manager', 'Marketing', 'Finance', 'Project Manager', 'HR', 'Sales'];
+  // === State (Signals) ===
+  userDrawerVisible = signal(false);
+  selectedUser = signal<Member | null>(null);
+  visibleActivityCount = signal<number>(3);
+  isLoading = signal(false);
 
-    // --- Permissions Logic ---
-    private getBasePermissions(role: string): UserPermissions[] {
-        const allPermissions: UserPermissions[] = [
-            { key: 'view_all_deals', name: 'View All Deals', description: 'Can see deals across all teams.', value: false },
-            { key: 'manage_users', name: 'Manage Users', description: 'Can invite, edit, and suspend members.', value: false },
-            { key: 'edit_settings', name: 'Edit System Settings', description: 'Can modify global configuration settings.', value: false },
-            { key: 'access_hr_data', name: 'Access HR Data', description: 'Can view and edit employee records.', value: false },
-            { key: 'create_reports', name: 'Create Financial Reports', description: 'Can generate and export reports.', value: false },
-        ];
+  roles = ['Admin', 'Manager', 'Marketing', 'Finance', 'Project Manager', 'HR', 'Sales'];
 
-        switch (role) {
-            case 'Admin':
-                return allPermissions.map(p => ({ ...p, value: true }));
-            case 'Manager':
-                return allPermissions.map(p => ({
-                    ...p,
-                    value: ['view_all_deals', 'manage_users'].includes(p.key)
-                }));
-            case 'HR':
-                return allPermissions.map(p => ({
-                    ...p,
-                    value: p.key === 'access_hr_data'
-                }));
-            case 'Finance':
-                return allPermissions.map(p => ({
-                    ...p,
-                    value: p.key === 'create_reports'
-                }));
-            default:
-                return allPermissions.map(p => ({ ...p, value: false }));
+  // === Data Signals ===
+  members = signal<Member[]>([]);
+  invited = signal<Invited[]>([]);
+  suspended = signal<Suspended[]>([]);
+
+  // Form Groups
+  inviteForm: FormGroup;
+  editProfileForm!: FormGroup;
+
+  // === Computed State (Filtering) ===
+  filteredMembers = computed(() => {
+    const search = this.searchText.toLowerCase().trim();
+    const role = this.filterRole;
+    const status = this.filterStatus;
+    const allMembers = this.members();
+
+    return allMembers.filter(m => {
+      const matchesSearch = !search || m.name.toLowerCase().includes(search) || m.email.toLowerCase().includes(search);
+      const matchesRole = !role || m.role === role;
+      const matchesStatus = !status || m.status === status;
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  });
+
+  // === Constructor ===
+  constructor() {
+    this.inviteForm = this.fb.group({
+      name: [null, [Validators.required]],
+      email: [null, [Validators.required, Validators.email]],
+      role: [null, [Validators.required]],
+      description: [null]
+    });
+    this.iconService.addIcon(...icons);
+  }
+
+  // === Lifecycle Methods ===
+  ngOnInit(): void {
+    this.loadAllData();
+  }
+
+  // === API Methods ===
+  loadAllData(): void {
+    this.isLoading.set(true);
+    
+    // Load internal members
+    this.teamService.getInternalMembers().subscribe({
+      next: (response) => {
+        if (response.status === 'success') {
+          // Ensure status is properly typed
+          const typedMembers = response.data.map(member => ({
+            ...member,
+            status: member.status as 'Active' | 'Inactive'
+          }));
+          this.members.set(typedMembers);
         }
-    }
-
-    // --- Mock Activity Logs ---
-    private createActivityLog(name: string): ActivityItem[] {
-        return [
-            { type: 'comment', actor: 'Eleanor Pena', details: `tagged ${name} in a comment`, date: 'Today 12:00 PM', tag: 'Accepted' },
-            { type: 'status', actor: 'Eleanor Pena', details: 'shared deal progress', date: 'Today 12:00 PM', statusChange: { from: 'New', to: 'In progress' } },
-            { type: 'file', actor: 'Eleanor Pena', details: 'commented on Documents update', date: 'Today 12:00 PM' },
-            { type: 'status', actor: name, details: 'changed own status to Active', date: '29-11-2025' },
-            { type: 'file', actor: name, details: 'uploaded 3 new contracts', date: '28-11-2025' },
-            { type: 'comment', actor: 'Pratyush Mohanty', details: `assigned a new task to ${name}`, date: '27-11-2025' },
-        ];
-    }
-
-    // --- Main Members Data (Centralized JSON structure) ---
-    members = signal<Member[]>([
-        {
-            name: 'Pratyush Mohanty', profile: 'https://placehold.co/100x100/93c5fd/1e3a8a?text=PM', email: 'pm@gmail.com', role: 'Admin', status: 'Active', activity: '27-11-2025',
-            permissions: this.getBasePermissions('Admin'),
-            activityLog: this.createActivityLog('Pratyush Mohanty'),
-        },
-        {
-            name: 'Ananya Pattnaik', profile: 'https://placehold.co/100x100/fbcfe8/9d174d?text=AP', email: 'rs@gmail.com', role: 'Project Manager', status: 'Inactive', activity: '21-11-2025',
-            permissions: this.getBasePermissions('Project Manager'),
-            activityLog: this.createActivityLog('Ananya Pattnaik'),
-        },
-        {
-            name: 'Smruti Ranjan', profile: 'https://placehold.co/100x100/d8b4fe/581c87?text=SR', email: 'kd@gmail.com', role: 'Marketing', status: 'Active', activity: '24-11-2025',
-            permissions: this.getBasePermissions('Marketing'),
-            activityLog: this.createActivityLog('Smruti Ranjan'),
-        },
-        {
-            name: 'Kunal Dash', profile: 'https://placehold.co/100x100/fde68a/92400e?text=KD', email: 'sd@gmail.com', role: 'Finance', status: 'Active', activity: '29-11-2025',
-            permissions: this.getBasePermissions('Finance'),
-            activityLog: this.createActivityLog('Kunal Dash'),
-        }
-    ]);
-
-    invited = signal<Invited[]>([
-        { name: 'Prayush Mohanty', profile: 'https://placehold.co/100x100/fecaca/991b1b?text=PM', email: 'psharma@gmail.com', role: 'HR', inviteDate: '25-11-2025', status: 'Pending', description: 'Initial invite sent' },
-        { name: 'Smruti Ranjan', profile: 'https://placehold.co/100x100/d8b4fe/581c87?text=SR', email: 'vjena@gmail.com', role: 'Sales', inviteDate: '20-11-2025', status: 'Expired', description: 'Invite expired, needs resend' }
-    ]);
-
-    suspended = signal<Suspended[]>([
-        { name: 'Ananya Pattnaik', profile: 'https://placehold.co/100x100/fbcfe8/9d174d?text=AP', email: 'rahul@gmail.com', role: 'Marketing', date: '17-11-2025', status: 'Pending' }
-    ]);
-
-    // Form Groups
-    inviteForm: FormGroup;
-    editProfileForm!: FormGroup;
-
-    // === Computed State (Filtering) ===
-    filteredMembers = computed(() => {
-        const search = this.searchText.toLowerCase().trim();
-        const role = this.filterRole;
-        const status = this.filterStatus;
-        const allMembers = this.members();
-
-        return allMembers.filter(m => {
-            const matchesSearch = !search || m.name.toLowerCase().includes(search) || m.email.toLowerCase().includes(search);
-            const matchesRole = !role || m.role === role;
-            const matchesStatus = !status || m.status === status;
-            return matchesSearch && matchesRole && matchesStatus;
-        });
+      },
+      error: (error) => {
+        this.message.error('Failed to load internal members');
+        console.error('Error loading internal members:', error);
+      }
     });
 
-    // === Constructor ===
-    constructor(private fb: FormBuilder, private message: NzMessageService, private modal: NzModalService, private iconService: NzIconService) {
-        this.inviteForm = this.fb.group({
-            name: [null, [Validators.required]],
-            email: [null, [Validators.required, Validators.email]],
-            role: [null, [Validators.required]],
-            description: [null]
-        });
-        this.iconService.addIcon(...icons);
-    }
-
-
-    // === Methods ===
-
-    getRoleColor(role: string): string {
-        return {
-            Admin: 'red',
-            Manager: 'blue',
-            Marketing: 'green',
-            Finance: 'orange',
-            HR: 'purple',
-            'Project Manager': 'cyan',
-            Sales: 'geekblue'
-        }[role] || 'default';
-    }
-
-    // --- Activity Log Methods ---
-    getVisibleActivities(activities: ActivityItem[]): ActivityItem[] {
-        return activities.slice(0, this.visibleActivityCount());
-    }
-
-    viewAllActivities(): void {
-        const user = this.selectedUser();
-        if (user) {
-            this.visibleActivityCount.set(user.activityLog.length);
+    // Load invited members
+    this.teamService.getInvitedMembers().subscribe({
+      next: (response) => {
+        if (response.status === 'success') {
+          // Ensure status is properly typed
+          const typedInvited = response.data.map(invited => ({
+            ...invited,
+            status: invited.status as 'Pending' | 'Expired'
+          }));
+          this.invited.set(typedInvited);
         }
-    }
-    
-    // Resets activity count when opening a new user or closing the drawer
-    private resetActivityView(): void {
-        this.visibleActivityCount.set(3);
-    }
+      },
+      error: (error) => {
+        this.message.error('Failed to load invited members');
+        console.error('Error loading invited members:', error);
+      }
+    });
 
-    // This method is now unused but kept for compatibility, we return an empty string since icons are removed.
-    getTimelineIcon(type: ActivityItem['type']): string {
-        switch (type) {
-            case 'comment':
-                return 'message';
-            case 'status':
-                return 'sync';
-            case 'file':
-                return 'file-text';
-            default:
-                return 'star';
+    // Load suspended members
+    this.teamService.getSuspendedMembers().subscribe({
+      next: (response) => {
+        if (response.status === 'success') {
+          // Ensure status is properly typed
+          const typedSuspended = response.data.map(suspended => ({
+            ...suspended,
+            status: suspended.status as 'Pending' | 'Expired'
+          }));
+          this.suspended.set(typedSuspended);
         }
+      },
+      error: (error) => {
+        this.message.error('Failed to load suspended members');
+        console.error('Error loading suspended members:', error);
+      },
+      complete: () => {
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  // === Helper Methods ===
+  getRoleColor(role: string): string {
+    const colorMap: { [key: string]: string } = {
+      Admin: 'red',
+      Manager: 'blue',
+      Marketing: 'green',
+      Finance: 'orange',
+      HR: 'purple',
+      'Project Manager': 'cyan',
+      Sales: 'geekblue'
+    };
+    return colorMap[role] || 'default';
+  }
+
+  getVisibleActivities(activities: ActivityItem[]): ActivityItem[] {
+    return activities.slice(0, this.visibleActivityCount());
+  }
+
+  viewAllActivities(): void {
+    const user = this.selectedUser();
+    if (user) {
+      this.visibleActivityCount.set(user.activityLog.length);
     }
+  }
 
-    // --- Profile Management ---
+  private resetActivityView(): void {
+    this.visibleActivityCount.set(3);
+  }
 
-    openUserDrawer(user: Member): void {
-        this.selectedUser.set(user);
-        this.userDrawerVisible.set(true);
-        this.resetActivityView(); // Reset activity view when opening new user
+  // === Profile Management ===
+  openUserDrawer(user: Member): void {
+    this.selectedUser.set(user);
+    this.userDrawerVisible.set(true);
+    this.resetActivityView();
 
-        // Initialize the edit form when the drawer opens
-        this.editProfileForm = this.fb.group({
-            name: [user.name, [Validators.required]],
-            email: [user.email, [Validators.required, Validators.email]],
-            role: [user.role, [Validators.required]],
-        });
-    }
+    // Initialize the edit form
+    this.editProfileForm = this.fb.group({
+      name: [user.name, [Validators.required]],
+      email: [user.email, [Validators.required, Validators.email]],
+      role: [user.role, [Validators.required]],
+    });
+  }
 
-    closeUserDrawer(): void {
-        this.userDrawerVisible.set(false);
-        this.selectedUser.set(null);
-    }
+  closeUserDrawer(): void {
+    this.userDrawerVisible.set(false);
+    this.selectedUser.set(null);
+  }
 
-    saveProfileChanges(): void {
-        if (this.editProfileForm.valid) {
-            const formValue = this.editProfileForm.value;
-            const currentUser = this.selectedUser();
+  saveProfileChanges(): void {
+    const user = this.selectedUser();
+    if (!user || this.editProfileForm.invalid) return;
 
-            if (!currentUser) return;
+    const formValue = this.editProfileForm.value;
+    const profileData: ProfileUpdateRequest = {
+      email: user.email, // Keep original email as identifier
+      name: formValue.name,
+      role: formValue.role
+    };
 
-            const emailConflict = this.members().some(
-                m => m.email.toLowerCase() === formValue.email.toLowerCase() && m.email !== currentUser.email
-            );
-
-            if (emailConflict) {
-                this.message.error('Email already in use by another internal member.');
-                return;
-            }
-
-            const newPermissions = this.getBasePermissions(formValue.role); // Recalculate permissions based on new role
-
-            const updatedUser: Member = {
-                ...currentUser,
-                name: formValue.name,
-                email: formValue.email,
-                role: formValue.role,
-                permissions: newPermissions,
-                profile: currentUser.name !== formValue.name
-                    ? `https://placehold.co/100x100/93c5fd/1e3a8a?text=${this.getInitials(formValue.name)}`
-                    : currentUser.profile
-            };
-
-            this.members.update(currentMembers => {
-                return currentMembers.map(m =>
-                    m.email === currentUser.email ? updatedUser : m
-                );
-            });
-
-            this.selectedUser.set(updatedUser);
-
-            this.editProfileForm.markAsPristine();
-            this.message.success('Profile updated successfully! Permissions and Avatar recalculated.');
-        } else {
-            this.message.error('Please check the form for errors.');
+    this.teamService.updateProfile(profileData).subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.message.success(response.message);
+          } else {
+            this.message.error('Failed to update profile');
+          }
+        },
+        error: (error) => {
+          console.error('Error updating profile:', error);
+          this.message.error('Failed to update profile. Please try again.');
         }
-    }
+      });
+  }
 
-    toggleUserStatus(user: Member): void {
-        const newStatus: 'Active' | 'Inactive' = user.status === 'Active' ? 'Inactive' : 'Active';
+  deactivateAccount(user: Member): void {
+    const deactivateData: DeactivateRequest = {
+      email: user.email,
+      name: user.name,
+      role: user.role
+    };
 
-        this.members.update(currentMembers => {
-            return currentMembers.map(m =>
-                m.email === user.email ? { ...m, status: newStatus } : m
-            );
-        });
+    const action = user.status === 'Active' ? 'deactivate' : 'activate';
+    const modalTitle = user.status === 'Active' ? 'Deactivate Account' : 'Activate Account';
+    const modalContent = user.status === 'Active' 
+      ? `Are you sure you want to deactivate ${user.name}'s account?`
+      : `Are you sure you want to activate ${user.name}'s account?`;
 
-        this.selectedUser.update(currentUser => {
-            if (currentUser && currentUser.email === user.email) {
-                return { ...currentUser, status: newStatus };
+    this.modal.confirm({
+      nzTitle: modalTitle,
+      nzContent: modalContent,
+      nzOkText: 'Yes',
+      nzOkType: 'primary',
+      nzOkDanger: user.status === 'Active',
+      nzCancelText: 'No',
+      nzOnOk: () => {
+        this.teamService.deactivateAccount(deactivateData).subscribe({
+          next: (response) => {
+            if (response.success) {
+              this.message.success(response.message);
+              
+              const newStatus: 'Active' | 'Inactive' = user.status === 'Active' ? 'Inactive' : 'Active';
+              
+            } else {
+              this.message.error('Failed to update account status');
             }
-            return currentUser;
+          },
+          error: (error) => {
+            console.error('Error updating account status:', error);
+            this.message.error('Failed to update account status. Please try again.');
+          }
         });
+      }
+    });
+  }
 
-        this.message.info(`User ${user.name} status changed to: ${newStatus}`);
-    }
+  getInitials(name: string): string {
+    return name.split(' ')
+      .filter(part => part.length > 0)
+      .map(part => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+  }
 
-    getInitials(name: string): string {
-        return name.split(' ')
-            .filter(part => part.length > 0)
-            .map(part => part[0])
-            .slice(0, 2)
-            .join('')
-            .toUpperCase();
-    }
-
-    // --- Invite Modal Methods (Unchanged) ---
-    openInviteModal(): void {
-        const modalRef = this.modal.create({
-            nzTitle: 'Invite New Member',
-            nzContent: this.inviteModalTemplate,
-            nzWidth: 480,
-            nzFooter: [
-                {
-                    label: 'Cancel',
-                    onClick: () => modalRef.destroy(),
-                    type: 'default'
-                },
-                {
-                    label: 'Send Invitation',
-                    type: 'primary',
-                    disabled: () => this.inviteForm.invalid,
-                    onClick: () => {
-                        this.submitInvite();
-                        if (this.inviteForm.valid) {
-                            modalRef.destroy();
-                        }
-                    }
-                }
-            ]
-        });
-    }
-
-    submitInvite(): void {
-        if (this.inviteForm.valid) {
-            const formValue = this.inviteForm.value;
-
-            const existingMember = [...this.members(), ...this.invited()].find(
-                m => m.email.toLowerCase() === formValue.email.toLowerCase()
-            );
-
-            if (existingMember) {
-                this.message.warning(`Member with email ${formValue.email} already exists or is invited.`);
-                return;
-            }
-
-            const newInvite: Invited = {
-                name: formValue.name,
-                email: formValue.email,
-                role: formValue.role,
-                description: formValue.description || '',
-                inviteDate: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-'),
-                status: 'Pending',
-                profile: `https://placehold.co/100x100/93c5fd/1e3a8a?text=${this.getInitials(formValue.name)}`
-            };
-
-            this.invited.update(currentInvited => [newInvite, ...currentInvited]);
-
-            this.message.success(`Invitation sent to ${newInvite.name} successfully!`);
+  // === Invite Modal Methods ===
+  openInviteModal(): void {
+    const modalRef = this.modal.create({
+      nzTitle: 'Invite New Member',
+      nzContent: this.inviteModalTemplate,
+      nzWidth: 480,
+      nzFooter: [
+        {
+          label: 'Cancel',
+          onClick: () => {
             this.inviteForm.reset();
-            this.selectedTab = 1;
-
-        } else {
-            Object.values(this.inviteForm.controls).forEach(control => {
-                if (control.invalid) {
-                    control.markAsDirty();
-                    control.updateValueAndValidity({ onlySelf: true });
-                }
-            });
-            this.message.error('Please check the form for errors.');
+            modalRef.destroy();
+          },
+          type: 'default'
+        },
+        {
+          label: 'Send Invitation',
+          type: 'primary',
+          disabled: () => this.inviteForm.invalid,
+          onClick: () => {
+            if (this.inviteForm.valid) {
+              this.submitInvite();
+              modalRef.destroy();
+            }
+          }
         }
-    }
+      ],
+      nzOnCancel: () => {
+        this.inviteForm.reset();
+      }
+    });
+  }
 
-    ngOnInit(): void { }
+  submitInvite(): void {
+    if (this.inviteForm.invalid) return;
+
+    const formValue = this.inviteForm.value;
+    const invitationData: InvitationRequest = {
+      email: formValue.email,
+      name: formValue.name,
+      role: formValue.role,
+      description: formValue.description || ''
+    };
+
+    this.isLoading.set(true);
+    this.teamService.sendInvitation(invitationData).subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.message.success(response.message);
+           
+          } else {
+            this.message.error('Failed to send invitation');
+          }
+        },
+        error: (error) => {
+          console.error('Error sending invitation:', error);
+          this.message.error('Failed to send invitation. Please try again.');
+        }
+      });
+  }
 }

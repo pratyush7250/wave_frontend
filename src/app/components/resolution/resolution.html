@@ -1,0 +1,44 @@
+<nz-card nzTitle="Step 5: Manual Correction & Resolution">
+
+  <!-- Correction Type -->
+  <div class="section">
+    <label>Correction Type</label>
+    <nz-select [(ngModel)]="correctionType" nzPlaceHolder="Select correction action">
+      <nz-option *ngFor="let option of correctionOptions"
+        [nzLabel]="option.label"
+        [nzValue]="option.value">
+      </nz-option>
+    </nz-select>
+  </div>
+
+  <!-- Invoice Status -->
+  <div class="section" *ngIf="correctionType">
+    <label>Current Status</label>
+    <nz-select [(ngModel)]="currentStatus">
+      <nz-option nzLabel="Pending" nzValue="pending"></nz-option>
+      <nz-option nzLabel="Paid" nzValue="paid"></nz-option>
+      <nz-option nzLabel="Overdue" nzValue="overdue"></nz-option>
+    </nz-select>
+  </div>
+
+  <!-- Action Notes -->
+  <div class="section">
+    <label>Action Notes</label>
+    <textarea nz-input rows="3"
+      [(ngModel)]="actionNotes"
+      placeholder="Describe the correction performed">
+    </textarea>
+  </div>
+
+  <!-- Resolution Buttons -->
+  <div class="actions">
+    <button nz-button nzType="primary" (click)="markResolved()">
+      Mark as Resolved
+    </button>
+
+    <button nz-button nzType="default" (click)="raiseEscalation()">
+      Escalate to Backend
+    </button>
+  </div>
+
+</nz-card>

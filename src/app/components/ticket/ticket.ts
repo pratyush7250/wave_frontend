@@ -1,22 +1,15 @@
-import { Component, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal, computed, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
-
-interface TicketInfo {
-  id: string;
-  subject: string;
-  priority: 'High' | 'Medium' | 'Low';
-  assignee: string;
-  profile: string;
-  role: string;
-  dueDate: string;
-}
+import { NzSpinModule } from 'ng-zorro-antd/spin';
+import { TicketService,TicketInfo  } from '../../service/ticket.serive'; 
 
 interface Stats {
   total: number;
@@ -28,89 +21,67 @@ interface Stats {
 @Component({
   selector: 'app-ticket',
   imports: [
-     CommonModule,
+    CommonModule,
     FormsModule,
+    HttpClientModule,
     NzTableModule,
     NzTagModule,
     NzInputModule,
     NzSelectModule,
     NzIconModule,
-    NzEmptyModule
+    NzEmptyModule,
+    NzSpinModule
   ],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ticket.html',
   styleUrl: './ticket.css',
 })
-export class Ticket {
- // === State (Signals) ===
+export class Ticket implements OnInit {
+  // === Inject Services ===
+  private ticketService = inject(TicketService);
+
+  // === State (Signals) ===
   searchText = signal('');
   selectedPriority = signal('All');
-  selectedRole = signal('All'); // Now functional
+  selectedRole = signal('All');
+  isLoading = signal(false);
+  error = signal<string | null>(null);
+  
+  // Store all tickets from API
+  allTickets = signal<TicketInfo[]>([]);
+  
+  // Store app title
+  appTitle = signal<string>('');
 
-  allTickets: TicketInfo[] = [
-    {
-      id: '#TC_0123',
-      subject: 'Invoice Issue - Missing VAT Receipt',
-      priority: 'High',
-      assignee: 'Prayush Mohanty',
-      profile: 'https://placehold.co/100x100/93c5fd/1e3a8a?text=PM',
-      role: 'Asset Management',
-      dueDate: '29/12/2025'
-    },
-    {
-      id: '#TC_0126',
-      subject: 'Asset Upload Failed - Invalid Format',
-      priority: 'Low',
-      assignee: 'Prayush Mohanty',
-      profile: 'https://placehold.co/100x100/93c5fd/1e3a8a?text=PM',
-      role: 'Customer Support',
-      dueDate: '26/12/2025'
-    },
-    {
-      id: '#TC_0128',
-      subject: 'Urgent System Creation Request',
-      priority: 'High',
-      assignee: 'Prayush Mohanty',
-      profile: 'https://placehold.co/100x100/93c5fd/1e3a8a?text=PM',
-      role: 'Asset Management',
-      dueDate: '29/12/2025'
-    },
-    {
-      id: '#TC_0129',
-      subject: 'User Login Problem - Forgot Password',
-      priority: 'Medium',
-      assignee: 'Prayush Mohanty',
-      profile: 'https://placehold.co/100x100/93c5fd/1e3a8a?text=PM',
-      role: 'Customer Support',
-      dueDate: '30/12/2025'
-    },
-    {
-      id: '#TC_0130',
-      subject: 'Database Connection Timeout Issue',
-      priority: 'High',
-      assignee: 'Prayush Mohanty',
-      profile: 'https://placehold.co/100x100/93c5fd/1e3a8a?text=PM',
-      role: 'Finance Team',
-      dueDate: '28/12/2025'
-    },
-    {
-      id: '#TC_0131',
-      subject: 'Missing Documentation for Feature X',
-      priority: 'Low',
-      assignee: 'Prayush Mohanty',
-      profile: 'https://placehold.co/100x100/93c5fd/1e3a8a?text=PM',
-      role: 'Finance Team',
-      dueDate: '01/01/2026'
-    },
-  ];
+  // === Lifecycle ===
+  ngOnInit(): void {
+    this.loadTickets();
+  }
+
+  // === Methods ===
+  loadTickets(): void {
+    this.isLoading.set(true);
+    this.error.set(null);
+    this.appTitle.set(this.ticketService.apptitle());
+    this.ticketService.getTickets().subscribe({
+      next: (response) => {
+        this.allTickets.set(response.data);
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading tickets:', err);
+        this.error.set('Failed to load tickets. Please try again later.');
+        this.isLoading.set(false);
+      }
+    });
+  }
 
   // === Computed State (Filtering Logic) ===
   filteredTickets = computed(() => {
     const search = this.searchText().toLowerCase().trim();
     const priority = this.selectedPriority();
     const role = this.selectedRole();
-    const tickets = this.allTickets;
+    const tickets = this.allTickets();
 
     return tickets.filter(ticket => {
       // 1. Search filter
@@ -139,13 +110,17 @@ export class Ticket {
     };
   });
 
-  // === Methods ===
+  // === Helper Methods ===
   priorityColor(priority: string) {
     switch (priority) {
-      case 'High': return 'volcano'; // red
-      case 'Medium': return 'gold'; // yellow/orange
+      case 'High': return 'volcano';
+      case 'Medium': return 'gold';
       case 'Low': return 'green';
       default: return 'blue';
     }
+  }
+
+  retryLoading(): void {
+    this.loadTickets();
   }
 }

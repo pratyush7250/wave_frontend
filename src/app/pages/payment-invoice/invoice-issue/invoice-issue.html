@@ -10,6 +10,8 @@
     <nz-step nzTitle="Test API" [nzStatus]="currentStep >= 2 ? 'process' : 'wait'"
       nzDescription="Test API with custom body">
     </nz-step>
+    <nz-step nzTitle="Resolution" [nzStatus]="currentStep >= 3 ? 'process' : 'wait'" nzDescription="Solve user issue">
+    </nz-step>
   </nz-steps>
 
   <div class="steps-content">
@@ -30,7 +32,7 @@
         <div class="data-header">
           <h4>Fetched Data</h4>
         </div>
-
+        <!-- step-one -->
         <app-step-one [response]="data"></app-step-one>
 
         <div class="next-button-container">
@@ -88,6 +90,7 @@
         </div>
 
         <div class="logs-content">
+          <!-- step-two -->
           <app-step-two [response]="logs"></app-step-two>
         </div>
 
@@ -187,11 +190,34 @@
             <i nz-icon nzType="left"></i> Back to Logs
           </button>
 
-          <button nz-button nzType="default" (click)="resetAll()" class="reset-btn">
-            <i nz-icon nzType="home"></i> Start Over
+          <button nz-button nzType="default" (click)="goToResolutionStep()" class="next-btn">
+            Next : Resolution
+            <i nz-icon nzType="right"></i>
           </button>
         </div>
       </div>
     </div>
+  </div>
+
+
+
+
+
+  <!-- Step 3: Test API -->
+  <div *ngIf="currentStep === 3" class="step-container">
+    <div class="step-header">
+      <h3>Step 3: Resolution</h3>
+      <p>Manually solve user Issue</p>
+    </div>
+    <div class="step-navigation">
+      <button nz-button nzType="default" (click)="previousStep()" class="back-btn">
+        <i nz-icon nzType="left"></i> Back to Test
+      </button>
+
+      <button nz-button nzType="default" (click)="goToResolutionStep()" class="reset-btn">
+        <i nz-icon nzType="home"></i> Start Over
+      </button>
+    </div>
+
   </div>
 </div>

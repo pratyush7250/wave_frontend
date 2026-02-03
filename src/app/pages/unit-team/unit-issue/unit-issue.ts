@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { IssueService } from '../../../service/issue.service';
-import { StepOne } from '../step-one/step-one';
-import { StepTwo } from '../step-two/step-two';
+import { StepOne } from '../../../components/step-one/step-one'; 
+import { StepTwo } from '../../../components/step-two/step-two'; 
 
+// NG-ZORRO Modules
 import { NzStepsModule } from 'ng-zorro-antd/steps';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -13,9 +14,12 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
-import { DynamicForm } from '../../form/dynamicForm';
+import { DynamicForm } from '../../../components/form/dynamicForm'; 
 @Component({
-  selector: 'app-issue2',
+  selector: 'app-issue',
+  standalone: true,
+  templateUrl: './unit-issue.html',
+  styleUrls: ['./unit-issue.css'],
   imports: [
     CommonModule,
     FormsModule,
@@ -30,20 +34,21 @@ import { DynamicForm } from '../../form/dynamicForm';
     NzCardModule,
     NzModalModule,
     DynamicForm
-  ],
-  templateUrl: './invoice-issue.html',
-  styleUrl: './invoice-issue.css',
+  ]
 })
-export class InvoiceIssue {
+export class UnitIssue {
   currentStep: number = 0;
 
+  // Forms
   testForm: FormGroup;
 
+  // Data
   data: any = null;
   logs: any = null;
   logsError: string | null = null;
   testResult: any = null;
 
+  // Loading states
   isLoading: boolean = false;
   isLogsLoading: boolean = false;
   isTestLoading: boolean = false;
@@ -53,31 +58,23 @@ export class InvoiceIssue {
     private issueService: IssueService,
     private message: NzMessageService
   ) {
+    // Initialize fetch form
 
 
-
-    // ✅ Updated Test Form Fields
+    // Initialize test form
     this.testForm = this.fb.group({
-      plan_code: ['', Validators.required],
-      plan_name: ['', Validators.required],
-      unit_id: ['', Validators.required],
-      auto_collect: ['', Validators.required],
-      end_of_term: ['', Validators.required]
+      email: ['', [Validators.required, Validators.email]],
+      organization: ['', Validators.required],
+      team: ['', Validators.required],
+      role: ['', Validators.required]
     });
   }
-
   isModalVisible = false;
 
+  // Status Code dropdown options
   statusCodes = [200, 201, 400, 401, 403, 404, 500, 502, 503];
 
-  form = {
-    endpoint: '',
-    status_code: null,
-    response_time: null,
-    error_message: ''
-  };
-
-  //investigation formschema
+  //Investigation Form Schema
   formSchema = [
     {
       type: 'text',
@@ -85,54 +82,66 @@ export class InvoiceIssue {
       name: 'unitId',
       placeholder: 'Enter Unit ID',
       validations: { required: true }
-    }]
-
-  testFormSchema = [
-    {
-      type: 'text',
-      label: 'Plan Code',
-      name: 'plan_code',
-      placeholder: 'Enter Plan Code',
-      validations: { required: true }
     },
     {
       type: 'text',
-      label: 'Plan Name',
-      name: 'plan_name',
-      placeholder: 'Enter Plan Name',
-      validations: { required: true }
-    },
-    {
-      type: 'text',
-      label: 'Unit ID',
-      name: 'unit_id',
+      label: 'New Unit ID',
+      name: 'newUnitId',
       placeholder: 'Enter Unit ID',
       validations: { required: true }
     },
     {
-      type: 'dropdown',
-      label: 'Auto Collect',
-      name: 'auto_collect',
-      placeholder: 'Select Option',
-      validations: { required: true },
-      options: [
-        { label: 'True', value: true },
-        { label: 'False', value: false }
-      ]
+      type: 'text',
+      label: 'User ID',
+      name: 'userId',
+      placeholder: 'Enter User ID',
+      validations: { required: true }
+    }
+  ];
+
+  //Test Form Schema
+  testformSchema = [
+    {
+      type: 'email',
+      label: 'Email Address',
+      name: 'email',
+      placeholder: 'Enter Email Address',
+      validations: { required: true }
+    },
+    {
+      type: 'text',
+      label: 'Organization ID',
+      name: 'organization',
+      placeholder: 'Enter Organization ID',
+      validations: { required: true }
+    },
+    {
+      type: 'text',
+      label: 'Team Name',
+      name: 'team',
+      placeholder: 'Enter Team Name',
+      validations: { required: true }
     },
     {
       type: 'dropdown',
-      label: 'End of Term',
-      name: 'end_of_term',
-      placeholder: 'Select Option',
+      label: 'Role',
+      name: 'role',
+      placeholder: 'Select Role',
       validations: { required: true },
       options: [
-        { label: 'True', value: true },
-        { label: 'False', value: false }
+        { label: 'Admin', value: 'Admin' },
+        { label: 'Super Admin', value: 'Super Admin' }
       ]
     }
+  ];
 
-  ]
+  // Form Model
+  form = {
+    endpoint: '',
+    status_code: null,
+    response_time: null,
+    error_message: ''
+  };
 
   openModal() {
     this.isModalVisible = true;
@@ -147,6 +156,7 @@ export class InvoiceIssue {
     this.isModalVisible = false;
   }
 
+  // Step Navigation
   goToLogsStep(): void {
     this.currentStep = 1;
     this.fetchLogs();
@@ -173,15 +183,21 @@ export class InvoiceIssue {
     this.logs = null;
     this.logsError = null;
     this.testResult = null;
-    this.testForm.reset();
+    this.testForm.reset({
+      email: 'webinars@e.lucid.co',
+      organization: 'Unit_Id',
+      team: 'team-name',
+      role: 'member'
+    });
   }
 
+  // Step 1: Fetch Data
   onFetchData(formValue: any): void {
     if (formValue) {
       const payload = formValue;
       this.isLoading = true;
 
-      this.issueService.fetchSubscriptionData(payload).subscribe({
+      this.issueService.fetchRelationship(payload).subscribe({
         next: (res) => {
           this.data = res;
           this.isLoading = false;
@@ -193,18 +209,16 @@ export class InvoiceIssue {
           console.error('Fetch error:', error);
         }
       });
-    } else {
-      this.message.error('Form data is not valid.');
-
     }
   }
 
+  // Step 2: Fetch Logs (automatically called when entering step 2)
   fetchLogs(): void {
     this.isLogsLoading = true;
     this.logsError = null;
     this.logs = null;
 
-    this.issueService.fetchSubscriptionApiLogs().subscribe({
+    this.issueService.fetchApiLogs().subscribe({
       next: (res) => {
         this.logs = res;
         this.isLogsLoading = false;
@@ -221,17 +235,19 @@ export class InvoiceIssue {
     });
   }
 
+  // Refresh logs manually
   refreshLogs(): void {
     this.fetchLogs();
   }
 
+
+
+  // Step 3: Test API
   onTestApi(formValue: any): void {
     if (formValue) {
-
-      this.isTestLoading = true;
       const payload = formValue;
 
-      this.issueService.fetchSubscriptionTest(payload).subscribe({
+      this.issueService.fetchTestResult(payload).subscribe({
         next: (res) => {
           this.testResult = res;
           this.isTestLoading = false;

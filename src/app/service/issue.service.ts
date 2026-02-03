@@ -6,38 +6,37 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class IssueService {
-  private baseUrl="http://localhost:5000/api"
-  private subApiLogUrl="http://localhost:5000/api/sublogs"
+  private baseUrl="http://localhost:5000"
 
   constructor(private http: HttpClient) { }
 
   // POST: create relationship
   fetchRelationship(body: any): Observable<any> {
-    return this.http.post(this.baseUrl+"/create-relationship", body);
+    return this.http.post(this.baseUrl+"/api/create-relationship", body);
   }
 
   // GET: fetch api logs
   fetchApiLogs(): Observable<any> {
-    return this.http.get(this.baseUrl+"/system-logs");
+    return this.http.get(this.baseUrl+"/api/system-logs");
   }
 
   // POST: create member
   fetchTestResult(body: any): Observable<any> {
-    return this.http.post(this.baseUrl+"/add-user-test", body);
+    return this.http.post(this.baseUrl+"/api/add-user-test", body);
   }
 
 
 
   //fetch subscription data
   fetchSubscriptionData(body: any): Observable<any> {
-    return this.http.post(this.baseUrl+"/subscription_details", body);
+    return this.http.post(this.baseUrl+"/api/subscription_details", body);
   }
   //fetch subscription test data
   fetchSubscriptionTest(body: any): Observable<any> {
-    return this.http.post(this.baseUrl+"/subtest", body);
+    return this.http.post(this.baseUrl+"/api/subtest", body);
   }
   fetchSubscriptionApiLogs(): Observable<any> {
-    return this.http.get(this.baseUrl+"/sublogs");
+    return this.http.get(this.baseUrl+"/api/sublogs");
   }
 
 

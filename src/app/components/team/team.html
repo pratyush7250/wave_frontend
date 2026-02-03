@@ -381,7 +381,7 @@
             <nz-divider class="footer-divider"></nz-divider>
 
             <div class="action-buttons">
-                <button nz-button nzDanger (click)="toggleUserStatus(user)">
+                <button nz-button nzDanger (click)="deactivateAccount(user)">
                     {{ user.status === 'Active' ? 'Deactivate' : 'Activate' }} Account
                 </button>
             </div>

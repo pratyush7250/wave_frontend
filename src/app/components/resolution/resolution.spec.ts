@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { StepThree } from './step-three';
+import { Resolution } from './resolution';
 
-describe('StepThree', () => {
-  let component: StepThree;
-  let fixture: ComponentFixture<StepThree>;
+describe('Resolution', () => {
+  let component: Resolution;
+  let fixture: ComponentFixture<Resolution>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StepThree]
+      imports: [Resolution]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(StepThree);
+    fixture = TestBed.createComponent(Resolution);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
